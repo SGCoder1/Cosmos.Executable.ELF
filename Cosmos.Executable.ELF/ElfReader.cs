@@ -1,6 +1,4 @@
-﻿using Cosmos.Executable.ELF;
-using Cosmos.Kernel.Core.X64.Cpu;
-using Cosmos.Kernel.System.Diagnostics;
+﻿using Cosmos.Kernel.System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace Cosmos.Executable.ELF
@@ -57,7 +55,7 @@ namespace Cosmos.Executable.ELF
             {
                 NativeMemory.Free(m_lastArgv);
             }
-    
+
             Log.WriteString($"[Cosmos.Executable.Elf] Setting up interrupt handlers (via IDT, you are in x86_64)\n");
 
             try

@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using System.Text;
+﻿using System.Runtime.InteropServices;
 
 namespace Cosmos.Executable.ELF
 {
     using ElfCmp_Addr = nuint;
-    using ElfCmp_Half = ushort;
     using ElfCmp_Off = nuint;
     using ElfCmp_Section = ushort;
     using ElfCmp_SXWord = nint;

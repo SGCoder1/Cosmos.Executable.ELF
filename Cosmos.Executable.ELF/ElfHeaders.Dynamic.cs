@@ -78,7 +78,7 @@
     }
 
     internal enum ELF386_RelocationTypes
-    { 
+    {
         NONE,
         PC32,
         _32,
@@ -99,7 +99,7 @@
     }
 
     internal enum ELF_X86_64_RelocationTypes
-    { 
+    {
         NONE,
         _64,
         PC32,

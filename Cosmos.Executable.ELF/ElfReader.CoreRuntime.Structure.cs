@@ -1,5 +1,4 @@
-﻿using System.Buffers.Binary;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Cosmos.Executable.ELF
@@ -126,7 +125,7 @@ namespace Cosmos.Executable.ELF
                 {
                     nuint imageOffset = (nuint)header.virtualAddr - m_imageStart;
                     NativeMemory.Fill(m_imageBase + imageOffset + header.fileSize, (nuint)remaining, 0);
-                    
+
                     m_bss.rva = header.virtualAddr + header.fileSize;
                     m_bss.length = (ulong)remaining;
                 }
@@ -272,7 +271,7 @@ namespace Cosmos.Executable.ELF
                     }
                 case DynamicInfoType.RelocAddend:
                     {
-                        ReadOnlySpan<Elf64RelocationAddend> relocs = GetImageChunk<Elf64RelocationAddend>(ptrelJump, (int)ptrelSize); 
+                        ReadOnlySpan<Elf64RelocationAddend> relocs = GetImageChunk<Elf64RelocationAddend>(ptrelJump, (int)ptrelSize);
                         for (int i = 0; i < relocs.Length; i++)
                         {
                             Elf64RelocationAddend reloc = relocs[i];

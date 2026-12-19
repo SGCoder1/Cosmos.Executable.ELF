@@ -1,7 +1,4 @@
 ﻿using Cosmos.Kernel.Core.X64.Cpu;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Cosmos.Executable.ELF
 {
@@ -21,6 +18,6 @@ namespace Cosmos.Executable.ELF
         internal static unsafe void SetStartupHandlers()
         {
             delegate* unmanaged<void> v = Idt.GetStub(0);
-        }        
+        }
     }
 }

@@ -13,7 +13,7 @@ namespace Cosmos.Executable.ELF
         {
             return reader.BaseStream.Read<T>();
         }
-        
+
         internal static T Read<T>(this Stream stream) where T : unmanaged
         {
             int length = Unsafe.SizeOf<T>();
@@ -54,7 +54,7 @@ namespace Cosmos.Executable.ELF
             result.sectionHeaderStringIndex = BinaryPrimitives.ReverseEndianness(value.sectionHeaderStringIndex);
             return result;
         }
-        
+
         internal static Elf64Header ReverseEndianess(this Elf64Header value)
         {
             Elf64Header result = value;

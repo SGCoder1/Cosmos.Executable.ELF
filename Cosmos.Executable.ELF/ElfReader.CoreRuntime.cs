@@ -1,7 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
-
-namespace Cosmos.Executable.ELF
+﻿namespace Cosmos.Executable.ELF
 {
     unsafe partial class ElfReader
     {
@@ -20,11 +17,7 @@ namespace Cosmos.Executable.ELF
             }
         }
 
-        [LibraryImport("*", EntryPoint = "__cosmos_exec_entry")]
-        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        private unsafe static partial void InvokeEntryPointInternal(delegate* unmanaged[Cdecl]<void> fnptr);
-
-        private unsafe void InvokeEntryPoint()
+        private void InvokeEntryPoint()
         {
             ulong calculatedOffset = m_fnInfo.entryFn - m_imageStart;
             delegate* unmanaged[Cdecl]<void> fn = (delegate* unmanaged[Cdecl]<void>)(m_imageBase + calculatedOffset);

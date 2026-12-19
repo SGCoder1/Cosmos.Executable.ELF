@@ -365,3 +365,4 @@ FodyWeavers.xsd
 # Cosmos.Executable.ELF debugging folders
 Cosmos.Executable.ELF/native/obj/
 Cosmos.Executable.ELF/native/test/
+Cosmos.Executable.ELF/native/publish/
