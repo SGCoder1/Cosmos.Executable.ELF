@@ -3,9 +3,6 @@
 /*
   Description:
     Contains all bridged function signatures defined in the COSMOS kit.
-
-  Remarks:
-    These function can only be called on ELF images run by Cosmos.Executable.ELF.
 */
 
 extern void __cosmos_serial_write(const char* str);
