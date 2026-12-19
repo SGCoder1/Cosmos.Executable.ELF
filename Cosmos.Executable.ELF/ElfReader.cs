@@ -1,59 +1,51 @@
-﻿using Cosmos.Kernel.System.Diagnostics;
+﻿using Cosmos.Executable.ELF;
+using Cosmos.Kernel.Core.X64.Cpu;
+using Cosmos.Kernel.System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace Cosmos.Executable.ELF
 {
-    public sealed unsafe partial class ElfReader : IDisposable
+    public abstract unsafe partial class ElfReader : IDisposable
     {
-        private bool m_executable;
-        private bool m_switchEndianess;
-        private readonly BinaryReader m_reader;
+        protected Dictionary<string, ElfReader> deps;
+        protected bool m_executable;
+        protected bool m_switchEndianess;
+        protected readonly BinaryReader m_reader;
         private readonly string? m_path;
-        private ulong m_entryPointOffset;
         private static ElfReader? sm_exec;
 
         // Stored argc and argv
-        private char** m_lastArgv;
+        private byte** m_lastArgv;
         private int m_lastArgc;
 
         // Use pointers because T[] might pressure the GC.
         // TODO: Use NativeMemory.Alloc()
+        private byte* m_imageBase;
+        private nuint m_imageStart;
+        private nuint m_imageEnd;
+        private ImageReader m_image;
         private LoadedSection m_code;
         private LoadedSection m_data;
         private LoadedSection m_bss;
+        private LoadedSection m_pltgot;
+        private LoadedFunctionInfo m_fnInfo;
+        private LoadedAuxInfo m_auxInfo;
+
+        protected ulong StreamLength => (ulong)m_reader.BaseStream.Length;
+
+        internal string? FSPath => m_path;
 
         public static ElfReader? ExecutingReader => sm_exec;
-
-        public int ArgCount => m_lastArgc;
-
-        public char** ArgValues
-        {
-            get
-            {
-                if (m_lastArgv == null)
-                {
-                    throw new InvalidOperationException("No loaded arg value.");
-                }
-
-                return m_lastArgv;
-            }
-        }
-
-        public ElfReader(Stream stream)
-        {
-            m_reader = new(stream);
-            if (stream is FileStream fs)
-            {
-                m_path = fs.Name;
-            }
-
-            Initialize();
-        }
 
         public int Execute() => Execute([]);
 
         public int Execute(string[] args)
         {
+            if (m_imageBase == null)
+            {
+                throw new InvalidOperationException($"Image is not loaded! Call {nameof(LoadImage)}() first.");
+            }
+
             if (!m_executable)
             {
                 ExceptionHelpers.ThrowNonExecutableImage();
@@ -65,33 +57,42 @@ namespace Cosmos.Executable.ELF
             {
                 NativeMemory.Free(m_lastArgv);
             }
+    
+            Log.WriteString($"[Cosmos.Executable.Elf] Setting up interrupt handlers (via IDT, you are in x86_64)\n");
 
-            m_lastArgc = args.Length;
-            m_lastArgv = (char**)NativeMemory.Alloc((nuint)(args.Length + 1), (nuint)sizeof(nint));
+            try
+            {
+                ContextManager.SetupInterruptHandlers();
+            }
+            catch
+            {
+                return 0xFFFFEEE;
+            }
 
-            Log.WriteString($"[Cosmos.Executable.Elf] Executing image...\n");
-            InvokeEntryPoint();
-            Log.WriteString($"[Cosmos.Executable.Elf] Executable returned {0}\n");
+            try
+            {
+                m_lastArgc = args.Length;
+                m_lastArgv = (byte**)NativeMemory.Alloc((nuint)(args.Length + 1), (nuint)sizeof(nint));
 
-            NativeMemory.Free(m_lastArgv);
+                Log.WriteString($"[Cosmos.Executable.Elf] Executing image...\n");
+                InvokeEntryPoint();
+                Log.WriteString($"[Cosmos.Executable.Elf] Executable returned {0}\n");
+            }
+            finally
+            {
+                NativeMemory.Free(m_lastArgv);
+            }
+
             return 0;
         }
 
         public void Dispose()
         {
-            if (m_code.block != null)
+            GC.SuppressFinalize(this);
+            if (m_imageBase != null)
             {
-                NativeMemory.Free(m_code.block);
-            }
-
-            if (m_data.block != null)
-            {
-                NativeMemory.Free(m_data.block);
-            }
-
-            if (m_bss.block != null)
-            {
-                NativeMemory.Free(m_bss.block);
+                NativeMemory.Free(m_imageBase);
+                m_imageBase = null;
             }
 
             m_reader.Dispose();
@@ -99,9 +100,29 @@ namespace Cosmos.Executable.ELF
     }
 }
 
-internal unsafe struct LoadedSection
+internal struct LoadedSection
 {
-    internal byte* block;
     internal ulong length;
     internal ulong rva;
+}
+
+internal struct LoadedFunctionInfo
+{
+    internal ulong initFn;
+    internal ulong finiFn;
+    internal ulong initArrayFn;
+    internal ulong finiArrayFn;
+    internal ulong entryFn;
+    internal ushort initArrayFnSize;
+    internal ushort finiArrayFnSize;
+
+}
+
+internal struct LoadedAuxInfo
+{
+    internal uint stringTableRVA;
+    internal uint stringTableSize;
+
+    internal uint symbolTableRVA;
+    internal uint pltOrGotRVA;
 }

@@ -4,7 +4,7 @@ namespace Cosmos.Executable.ELF
 {
     partial class ElfReader
     {
-        private static ElfArchitecture GetCurrentArchitecture()
+        internal static ElfArchitecture GetCurrentArchitecture()
         {
             Architecture arch = RuntimeInformation.OSArchitecture;
             switch (arch)
@@ -17,7 +17,7 @@ namespace Cosmos.Executable.ELF
             }
         }
 
-        private static bool IsCompatible(ElfArchitecture current, ElfArchitecture archToRun)
+        internal static bool IsCompatible(ElfArchitecture current, ElfArchitecture archToRun)
         {
             if (current == ElfArchitecture.x86_64)
             {

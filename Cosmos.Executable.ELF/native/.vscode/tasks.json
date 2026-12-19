@@ -2,27 +2,24 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "Clang: build active file",
+			"label": "Clang: build active file (with COSMOS)",
 			"type": "shell",
 			"command": "clang",
+			"dependsOn":"Clang: build COSMOS startup",
 			"args": [
 				"-v",
-				"-c",
 				"-fdiagnostics-color=always",
 				"-Wall",
 				"-Wextra",
 				"-Wpedantic",
-				"--target=x86_64-elf",
-				"-DARCH_X64",
-				"-m64",
-				"-fuse-ld=lld",
-				"-mcmodel=kernel",
-				"-fno-PIC",
+				"-target",
+				"x86_64-unknown-none-elf",
+				"-fPIC",
 				"-ffreestanding",
-				"-g",
-				"${file}",
+				"-c",
 				"-o",
-				"${fileDirname}/${fileBasenameNoExtension}.o"
+				"${fileDirname}/${fileBasenameNoExtension}.o",
+				"${file}",
 			],
 			"group": {
 				"kind": "build",
@@ -30,22 +27,97 @@
 			"problemMatcher": "$gcc"
 		},
 		{
-			"label": "LLD: link active file",
+			"label": "Clang: build COSMOS startup",
+			"type": "shell",
+			"command": "clang",
+			"args": [
+				"-v",
+				"-fdiagnostics-color=always",
+				"-Wall",
+				"-Wextra",
+				"-Wpedantic",
+				"--target=x86_64-unknown-none-elf",
+				"-DARCH_X64",
+				"-m64",
+				"-fPIC",
+				"-ffreestanding",
+				"-c",
+				"-o",
+				"${workspaceFolder}/obj/cosmosrt0.o",
+				"${workspaceFolder}/include/cosmos.startup.c"
+			],
+			"group": {
+				"kind": "build",
+			},
+			"problemMatcher": "$gcc"
+		},
+		{
+			"label": "Clang: Build cosmoslib",
+			"type": "shell",
+			"command": "clang",
+			"args": [
+				"-v",
+				"-fdiagnostics-color=always",
+				"-Wall",
+				"-Wextra",
+				"-Wpedantic",
+				"-target",
+				"x86_64-unknown-none-elf",
+				"-DARCH_X64",
+				"-m64",
+				"-fPIE",
+				"-ffreestanding",
+				"-c",
+				"${workspaceFolder}/include/cosmos.h",
+				"-o",
+				"${workspaceFolder}/obj/cosmoslib.o",
+			],
+			"group": {
+				"kind": "build",
+			},
+			"problemMatcher": "$gcc"
+		},
+		{
+			"label": "LLD: link active file (with COSMOS)",
 			"type": "shell",
 			"command": "ld.lld",
-			"dependsOn": "Clang: build active file",
+			"dependsOn": "Clang: build active file (with COSMOS)",
 			"args": [
-				"-nostdlib",
-				"-static",
-				"-z max-page-size=0x1000",
-				"-o test.elf",
-				"-e _start",
-				"${fileDirnameBasename}/${fileBasenameNoExtension}.o"
+				"-T",
+				"${workspaceFolder}/etc/link.ld",
+				"-pie",
+				"--no-dynamic-linker",
+				"-z",
+				"now",
+				"-L${workspaceFolder}/test/",
+				"-lcosmos-execelf",
+				"-o",
+				"${fileDirname}/${fileBasenameNoExtension}.elf",
+				"--no-undefined-version",
+				"${fileDirname}/${fileBasenameNoExtension}.o",
+				"${workspaceFolder}/obj/cosmosrt0.o"
 			],
 			"group": {
 				"kind": "build",
 				"isDefault": true
 			}
-		}
+		},
+		{
+			"label": "LLD: link cosmoslib",
+			"type": "shell",
+			"command": "ld.lld",
+			"dependsOn": "Clang: build cosmoslib",
+			"args": [
+				"-shared",
+				"-o",
+				"${workspaceFolder}/test/libcosmos-execelf.so",
+				"--no-undefined-version",
+				"${fileDirname}/${fileBasenameNoExtension}.o"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		},
 	]
 }

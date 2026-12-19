@@ -1,5 +1,4 @@
 ﻿using Cosmos.Executable.ELF;
-using System.Runtime.InteropServices;
 
 namespace ElfTester
 {
@@ -8,7 +7,8 @@ namespace ElfTester
         static void Main(string[] args)
         {
             Console.WriteLine("Hello, World!");
-            ElfReader reader = new(File.OpenRead("TestElf-AA64"));
+            ElfReader reader = ElfReader.Open(File.OpenRead("test.elf"));
+            reader.LoadImage();
             reader.Execute();
             reader.Dispose();
         }

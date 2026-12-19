@@ -8,9 +8,9 @@
             "name": "(gdb) Launch",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/test",
+            "program": "${fileDirname}/${fileBasenameNoExtension}.elf",
             "args": [],
-            "preLaunchTask": "LLD: link active file",
+            "preLaunchTask": "LLD: link active file (with COSMOS)",
             "stopAtEntry": false,
             "cwd": "${fileDirname}",
             "environment": [],
@@ -29,7 +29,33 @@
                     "ignoreFailures": true
                 }
             ]
-        }
+        },
+        {
+            "name": "(gdb) Build 'libcosmos'",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${file}",
+            "args": [],
+            "preLaunchTask": "LLD: link cosmoslib",
+            "stopAtEntry": false,
+            "cwd": "${fileDirname}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:/Users/somto/AppData/Local/Cosmos/Tools/gdb/bin/gdb-multiarch.exe",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
+            ]
+        },
 
     ]
 }

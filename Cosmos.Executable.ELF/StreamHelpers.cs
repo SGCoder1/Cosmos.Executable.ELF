@@ -1,6 +1,7 @@
 ﻿using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace Cosmos.Executable.ELF
 {
@@ -10,11 +11,29 @@ namespace Cosmos.Executable.ELF
 
         internal static T Read<T>(this BinaryReader reader) where T : unmanaged
         {
+            return reader.BaseStream.Read<T>();
+        }
+        
+        internal static T Read<T>(this Stream stream) where T : unmanaged
+        {
             int length = Unsafe.SizeOf<T>();
             Span<byte> buffer = length < StackBufferThresholdBytes ? stackalloc byte[length] : new byte[length];
 
-            reader.Read(buffer);
+            stream.ReadExactly(buffer);
             return MemoryMarshal.Read<T>(buffer);
+        }
+
+        internal static string ReadNullTerminatedString(this BinaryReader stream)
+        {
+            List<byte> bytes = [];
+
+            byte value;
+            while ((value = stream.ReadByte()) != 0)
+            {
+                bytes.Add(value);
+            }
+
+            return Encoding.ASCII.GetString(CollectionsMarshal.AsSpan(bytes));
         }
 
         internal static Elf32Header ReverseEndianess(this Elf32Header value)
