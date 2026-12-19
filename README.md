@@ -5,7 +5,7 @@ A library that implements an ELF loader to the COSMOS toolkit.
 Aside from sophistication, not too many. You are able to create an actual linked executable and load **WITHOUT** function pointers. Prefer function pointers? See [NewELF](https://github.com/Epiczhul/NewElf) instead.  
 
 ## Getting Started
-A release will be made soon. To get working with this, have a set of the C includes.  
+To get working with this, have a set of the C includes.  
 Compile with `-fPIC`, `-freestanding`, and `-c`, and link with `-pie`, `--no-dynamic-linker`, and `-z now`.  
 
 ### Quick Command Arguments Overview
