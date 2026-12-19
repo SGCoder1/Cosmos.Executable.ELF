@@ -16,5 +16,10 @@ Compile with `-fPIC`, `-freestanding`, and `-c`, and link with `-pie`, `--no-dyn
 `--no-dynamic-linker`: Self explanatory. Cosmos.Executable.ELF stands in as one already. A seperate file for it will not exist in your COSMOS kernel.  
 `-z now`: Argument combination that disables lazy binding.
 
+### Implementing the Standard Library
+Implementing is a fairly simple task to do. It is called in to .NET so it can be implemented from there with ease.
+Just simply derive from `Cosmos.Executable.ELF.StandardLibrary.InteropBridge` in your kernel and implement the 
+functions from there. Some functions may be already implemented for you.
+
 ## Limitations
 + This library is made before userland exists (see the [Userland Pull Request](https://github.com/CosmosOS/Cosmos/issues/3350) for more info). All programs will be executed on the highest privilege.  
