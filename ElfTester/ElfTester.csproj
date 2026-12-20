@@ -9,7 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Cosmos.Executable.ELF.StandardLib\Cosmos.Executable.ELF.StandardLib.csproj" />
     <ProjectReference Include="..\Cosmos.Executable.ELF\Cosmos.Executable.ELF.csproj" />
   </ItemGroup>
 

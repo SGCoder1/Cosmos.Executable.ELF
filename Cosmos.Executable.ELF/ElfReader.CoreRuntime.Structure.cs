@@ -278,7 +278,6 @@ namespace Cosmos.Executable.ELF
         {
             try
             {
-                Canvas c = new();
                 m_imageBase = (byte*)NativeMemory.Alloc(end - start);
                 m_image = new(m_imageBase, start, end);
                 return true;

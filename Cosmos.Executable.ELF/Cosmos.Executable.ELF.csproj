@@ -18,12 +18,8 @@
 	<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 	<PackageReadmeFile>README.md</PackageReadmeFile>
 	<Description>An ELF loader for the COSMOS toolkit.</Description>
-	<Version>0.1.0</Version>
+	<Version>0.1.1</Version>
   </PropertyGroup>
-	
-  <ItemGroup>
-    <Content Include="native\**" />
-  </ItemGroup>
 
   <ItemGroup>
     <None Include="..\LICENSE.txt">
