@@ -5,15 +5,39 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Title>Cosmos.Executable.ELF</Title>
+	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+	<GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+	<Authors>SGCoder1</Authors>
+	<Copyright>(c) SGCoder1</Copyright>
+	<RepositoryUrl>https://github.com/SGCoder1/Cosmos.Executable.ELF</RepositoryUrl>
+	<PackageTags>cosmos;cosmos-os;kernel;elf;loader</PackageTags>
+	<PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+	<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
+	<IncludeSymbols>True</IncludeSymbols>
+	<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	<PackageReadmeFile>README.md</PackageReadmeFile>
+	<Description>An ELF loader for the COSMOS toolkit.</Description>
+	<Version>0.1.0</Version>
   </PropertyGroup>
-
+	
   <ItemGroup>
     <Content Include="native\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Cosmos.Build.CC" Version="3.0.97" />
-    <PackageReference Include="Cosmos.Kernel" Version="3.0.97" />
+    <None Include="..\LICENSE.txt">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="..\README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Cosmos.Kernel" Version="3.0.100" />
   </ItemGroup>
 
 </Project>

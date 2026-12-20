@@ -5,8 +5,17 @@ A library that implements an ELF loader to the COSMOS toolkit.
 Aside from sophistication, not too many. You are able to create an actual linked executable and load **WITHOUT** function pointers. Prefer function pointers? See [NewELF](https://github.com/Epiczhul/NewElf) instead.  
 
 ## Getting Started
-To get working with this, have a set of the C includes.  
-Compile with `-fPIC`, `-freestanding`, and `-c`, and link with `-pie`, `--no-dynamic-linker`, and `-z now`.  
+
+### From Managed Code (.NET)
+First install the [NuGet package](https://www.nuget.org/packages/Cosmos.Executable.ELF/). On this side of the code, you
+will implement the standard library as C will call into it. `Cosmos.Executable.ELF.StandardLibrary.InteropBridge` contains
+all the necessary functions that will need to be implemented. Note that some will be implemented for you.
+
+### From Native Code (C)
+Grab a [release](https://github.com/SGCoder1/Cosmos.Executable.ELF/releases) which contains the needed files for how you will build the native executable. 
+`clang` and `ld.lld` is required, but should be already installed with [COSMOS](https://github.com/CosmosOS/Cosmos).  
+**Clang:** Compile with `-fPIC`, `-freestanding`, and `-c`.
+**LLD:** Link with `-pie`, `--no-dynamic-linker`, and `-z now`.  
 
 ### Quick Command Arguments Overview
 `-fPIC`: Specifies the object file be position-independent.  
@@ -15,11 +24,6 @@ Compile with `-fPIC`, `-freestanding`, and `-c`, and link with `-pie`, `--no-dyn
 `-pie`: Links a Position-Independent Executable. `-static` isn't possible here because it disables PLT/GOT.  
 `--no-dynamic-linker`: Self explanatory. Cosmos.Executable.ELF stands in as one already. A seperate file for it will not exist in your COSMOS kernel.  
 `-z now`: Argument combination that disables lazy binding.
-
-### Implementing the Standard Library
-Implementing is a fairly simple task to do. It is called in to .NET so it can be implemented from there with ease.
-Just simply derive from `Cosmos.Executable.ELF.StandardLibrary.InteropBridge` in your kernel and implement the 
-functions from there. Some functions may be already implemented for you.
 
 ## Limitations
 + This library is made before userland exists (see the [Userland Pull Request](https://github.com/CosmosOS/Cosmos/issues/3350) for more info). All programs will be executed on the highest privilege.  

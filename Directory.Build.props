@@ -1,0 +1,6 @@
+ <Project>
+	 <PropertyGroup>
+		<FileVersion>$(VersionPrefix)</FileVersion>
+		<AssemblyVersion>$(VersionPrefix)</AssemblyVersion>
+	</PropertyGroup>
+</Project>
