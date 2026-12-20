@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using Cosmos.Kernel.System.Graphics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Cosmos.Executable.ELF
@@ -11,7 +12,7 @@ namespace Cosmos.Executable.ELF
             ProgramHeaderFlags flags = (ProgramHeaderFlags)header.flags;
             ProgramHeaderFlags pflRX = ProgramHeaderFlags.Readable | ProgramHeaderFlags.Executable;
 
-            if (m_imageBase == null)
+            if (!m_image.IsValid)
             {
                 return false;
             }
@@ -31,7 +32,7 @@ namespace Cosmos.Executable.ELF
                         throw new InvalidOperationException("The code execution segment (.text) is malformed.");
                     }
 
-                    Span<byte> codeBytes = MemoryMarshal.CreateSpan(ref *(m_imageBase + header.virtualAddr), (int)header.memorySize);
+                    Span<byte> codeBytes = m_image.GetImageChunk<byte>(header.virtualAddr, (int)header.memorySize);
                     m_reader.BaseStream.Seek(header.fileOffset, SeekOrigin.Begin);
                     m_reader.Read(codeBytes);
 
@@ -41,8 +42,6 @@ namespace Cosmos.Executable.ELF
                         throw new InvalidOperationException("Bytes for the .text section should not be all zeros.");
                     }
 
-                    m_code.rva = header.virtualAddr;
-                    m_code.length = header.memorySize;
                     m_executable = true;
                 }
                 else
@@ -53,11 +52,6 @@ namespace Cosmos.Executable.ELF
                     }
 
                     CopyProgramSegment(header.virtualAddr, header.fileOffset, header.fileSize);
-
-                    m_data.rva = header.virtualAddr;
-                    m_data.length = header.fileSize;
-                    m_bss.rva = header.virtualAddr + header.fileSize;
-                    m_bss.length = header.memorySize - header.fileSize;
                 }
 
                 return true;
@@ -77,7 +71,7 @@ namespace Cosmos.Executable.ELF
                 return false;
             }
 
-            if (m_imageBase == null)
+            if (!m_image.IsValid)
             {
                 return false;
             }
@@ -97,7 +91,7 @@ namespace Cosmos.Executable.ELF
                     throw new InvalidOperationException("The code execution segment (.text) is malformed.");
                 }
 
-                Span<byte> codeBytes = MemoryMarshal.CreateSpan(ref *(m_imageBase + header.virtualAddr), (int)header.memorySize);
+                Span<byte> codeBytes = m_image.GetImageChunk<byte>((nuint)header.virtualAddr, (int)header.memorySize);
                 m_reader.BaseStream.Seek((long)header.fileOffset, SeekOrigin.Begin);
                 m_reader.Read(codeBytes);
 
@@ -107,8 +101,6 @@ namespace Cosmos.Executable.ELF
                     throw new InvalidOperationException("Bytes for the .text section should not be all zeros.");
                 }
 
-                m_code.rva = header.virtualAddr;
-                m_code.length = header.memorySize;
                 m_executable = true;
             }
             else
@@ -123,16 +115,9 @@ namespace Cosmos.Executable.ELF
                 long remaining = (long)(header.memorySize - header.fileSize);
                 if (remaining > 0)
                 {
-                    nuint imageOffset = (nuint)header.virtualAddr - m_imageStart;
-                    NativeMemory.Fill(m_imageBase + imageOffset + header.fileSize, (nuint)remaining, 0);
-
-                    m_bss.rva = header.virtualAddr + header.fileSize;
-                    m_bss.length = (ulong)remaining;
+                    Span<byte> remainBytes = m_image.GetImageChunk<byte>((nuint)(header.virtualAddr + header.fileSize), (int)remaining);
+                    remainBytes.Clear();
                 }
-
-                m_data.rva = header.virtualAddr;
-                m_data.length = header.fileSize;
-
             }
 
             return true;
@@ -193,10 +178,10 @@ namespace Cosmos.Executable.ELF
                         symentSize = (uint)dyn.valueOrPtr;
                         continue;
                     case DynamicInfoType.InitFunc:
-                        m_fnInfo.initFn = dyn.valueOrPtr;
+                        m_fnInfo.initFn = (uint)dyn.valueOrPtr;
                         continue;
                     case DynamicInfoType.FiniFunc:
-                        m_fnInfo.finiFn = dyn.valueOrPtr;
+                        m_fnInfo.finiFn = (uint)dyn.valueOrPtr;
                         continue;
                     case DynamicInfoType.PltRelocType:
                         ptrelType = (DynamicInfoType)dyn.valueOrPtr;
@@ -209,10 +194,10 @@ namespace Cosmos.Executable.ELF
                 switch (dynType)
                 {
                     case DynamicInfoType.InitArrayFunc:
-                        m_fnInfo.initArrayFn = dyn.valueOrPtr;
+                        m_fnInfo.initArrayFn = (uint)dyn.valueOrPtr;
                         continue;
                     case DynamicInfoType.FiniArrayFunc:
-                        m_fnInfo.finiArrayFn = dyn.valueOrPtr;
+                        m_fnInfo.finiArrayFn = (uint)dyn.valueOrPtr;
                         continue;
                     case DynamicInfoType.InitArrayFuncSize:
                         m_fnInfo.initArrayFnSize = (ushort)dyn.valueOrPtr;
@@ -246,7 +231,7 @@ namespace Cosmos.Executable.ELF
             }
 
             ReadOnlySpan<Elf64Symbol> symbols = GetDynamicSymbolSection<Elf64Symbol>();
-            ReadOnlySpan<byte> stringTable = GetImageChunk<byte>(m_auxInfo.stringTableRVA, (int)m_auxInfo.stringTableSize);
+            ReadOnlySpan<byte> stringTable = m_image.GetImageChunk<byte>(m_auxInfo.stringTableRVA, (int)m_auxInfo.stringTableSize);
 
             // Also process relocations in the same step
             if (ptrelJump == 0 || ptrelSize == 0)
@@ -258,7 +243,7 @@ namespace Cosmos.Executable.ELF
             {
                 case DynamicInfoType.Reloc:
                     {
-                        ReadOnlySpan<Elf64Relocation> relocs = new(m_imageBase + ptrelJump, (int)ptrelSize / Unsafe.SizeOf<Elf64Relocation>());
+                        ReadOnlySpan<Elf64Relocation> relocs = m_image.GetImageChunk<Elf64Relocation>(ptrelJump, (int)ptrelSize);
                         for (int i = 0; i < relocs.Length; i++)
                         {
                             Elf64Relocation reloc = relocs[i];
@@ -271,7 +256,7 @@ namespace Cosmos.Executable.ELF
                     }
                 case DynamicInfoType.RelocAddend:
                     {
-                        ReadOnlySpan<Elf64RelocationAddend> relocs = GetImageChunk<Elf64RelocationAddend>(ptrelJump, (int)ptrelSize);
+                        ReadOnlySpan<Elf64RelocationAddend> relocs = m_image.GetImageChunk<Elf64RelocationAddend>(ptrelJump, (int)ptrelSize);
                         for (int i = 0; i < relocs.Length; i++)
                         {
                             Elf64RelocationAddend reloc = relocs[i];
@@ -287,15 +272,14 @@ namespace Cosmos.Executable.ELF
             return true;
         }
 
-        protected void SetEntryPoint(ulong value) => m_fnInfo.entryFn = value;
+        protected void SetEntryPoint(ulong value) => m_fnInfo.entryFn = (uint)value;
 
         protected unsafe bool AllocateImageBase(nuint start, nuint end)
         {
             try
             {
+                Canvas c = new();
                 m_imageBase = (byte*)NativeMemory.Alloc(end - start);
-                m_imageStart = start;
-                m_imageEnd = end;
                 m_image = new(m_imageBase, start, end);
                 return true;
             }
@@ -305,26 +289,14 @@ namespace Cosmos.Executable.ELF
             }
         }
 
-        private unsafe bool CopyProgramSegment(nuint virtualAddr, ulong fileOffset, nuint length)
+        private bool CopyProgramSegment(nuint virtualAddr, ulong fileOffset, nuint length)
         {
-            nuint imageOffset = virtualAddr - m_imageStart;
-
             m_reader.BaseStream.Seek((long)fileOffset, SeekOrigin.Begin);
-            m_reader.Read(MemoryMarshal.CreateSpan(ref *(m_imageBase + imageOffset), (int)length));
+            m_reader.Read(m_image.GetImageChunk<byte>(virtualAddr, (int)length));
             return true;
         }
 
-        protected unsafe ref byte GetImageOffset(nuint virtualAddr)
-        {
-            return ref *(m_imageBase + (virtualAddr - m_imageStart));
-        }
-
-        private ReadOnlySpan<T> GetImageChunk<T>(nuint virtualAddr, int rawSize) where T : unmanaged
-        {
-            return MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<byte, T>(ref GetImageOffset(virtualAddr)), rawSize / Unsafe.SizeOf<T>());
-        }
-
-        private unsafe ReadOnlySpan<TSymbols> GetDynamicSymbolSection<TSymbols>() where TSymbols : unmanaged
+        private ReadOnlySpan<TSymbols> GetDynamicSymbolSection<TSymbols>() where TSymbols : unmanaged
         {
             if (typeof(TSymbols) != typeof(Elf32Symbol) &&
                 typeof(TSymbols) != typeof(Elf64Symbol))
@@ -332,15 +304,15 @@ namespace Cosmos.Executable.ELF
                 throw new InvalidOperationException("Symbol type must be [Elf32/Elf64]Symbol.");
             }
 
-            ReadOnlySpan<byte> wholeImage = new(m_imageBase, (int)(m_imageEnd - m_imageStart));
-            return MemoryMarshal.Cast<byte, TSymbols>(wholeImage.Slice((int)(m_auxInfo.symbolTableRVA - m_imageStart)));
+            nuint symbolTableOffset = m_image.CalculateImageOffset(m_auxInfo.symbolTableRVA);
+            return MemoryMarshal.Cast<byte, TSymbols>(m_image.WholeImage.Slice((int)symbolTableOffset));
         }
 
         protected unsafe IRelocationPatcher<Elf64Symbol> Create64BitPatcher(uint arch)
         {
             return (ElfArchitecture)arch switch
             {
-                ElfArchitecture.x64 or ElfArchitecture.x86_64 => new x64_RelocationPatcher(new(m_imageBase, m_imageStart, m_imageEnd)),
+                ElfArchitecture.x64 or ElfArchitecture.x86_64 => new x64_RelocationPatcher(m_image),
                 _ => throw new InvalidOperationException("Unsupported architecture for 64-bit patcher."),
             };
         }

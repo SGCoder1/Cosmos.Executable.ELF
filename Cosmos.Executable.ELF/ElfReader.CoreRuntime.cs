@@ -19,9 +19,24 @@
 
         private void InvokeEntryPoint()
         {
-            ulong calculatedOffset = m_fnInfo.entryFn - m_imageStart;
-            delegate* unmanaged[Cdecl]<void> fn = (delegate* unmanaged[Cdecl]<void>)(m_imageBase + calculatedOffset);
-            fn();
+            sm_exec = this;
+            m_thread = new(InvokeEntryPointInternal) { IsBackground = true };
+            m_thread.Start();
+        }
+
+        private void InvokeEntryPointInternal()
+        {
+            try
+            {
+                nuint calculatedOffset = m_image.CalculateImageOffset(m_fnInfo.entryFn);
+                delegate* unmanaged[Cdecl]<void> fn = (delegate* unmanaged[Cdecl]<void>)(m_imageBase + calculatedOffset);
+                fn();
+            }
+            catch (ImageExitException ex)
+            {
+                m_exitCode = ex.Code;
+                sm_exec = null;
+            }
         }
     }
 }

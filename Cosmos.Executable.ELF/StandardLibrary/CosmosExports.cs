@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using Cosmos.Kernel.System;
+using System.Runtime.InteropServices;
 
 namespace Cosmos.Executable.ELF.StandardLibrary
 {
@@ -19,7 +20,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         [UnmanagedCallersOnly(EntryPoint = "exit")]
         internal static void _Mng_exit(int code)
         {
-            InteropBridge.InitializedBridge.ExitApp(code);
+            throw new ImageExitException(code);
         }
 
         [UnmanagedCallersOnly(EntryPoint = "fclose")]
@@ -36,7 +37,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
 
         [UnmanagedCallersOnly(EntryPoint = "fopen")]
         internal static void _Mng_fopen(char* path, char* mode)
-        {
+        {            
             InteropBridge.InitializedBridge.OpenStream(Marshal.PtrToStringAnsi((nint)path), Marshal.PtrToStringAnsi((nint)mode));
         }
 
@@ -49,25 +50,25 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         [UnmanagedCallersOnly(EntryPoint = "halt")]
         internal static void _Mng_halt()
         {
-            InteropBridge.InitializedBridge.Halt();
+            Power.Halt();
         }
 
         [UnmanagedCallersOnly(EntryPoint = "putc")]
-        internal static void _Mng_putc(char c)
+        internal static void _Mng_putc(byte c)
         {
-            InteropBridge.InitializedBridge.PutChar(c);
+            Console.Write((char)c);
         }
 
         [UnmanagedCallersOnly(EntryPoint = "write")]
         internal static void _Mng_write(byte* value)
         {
-            InteropBridge.InitializedBridge.Write(Marshal.PtrToStringAnsi((nint)value));
+            Console.Write(Marshal.PtrToStringAnsi((nint)value));
         }
 
         [UnmanagedCallersOnly(EntryPoint = "wrline")]
         internal static void _Mng_wrline(byte* value)
         {
-            InteropBridge.InitializedBridge.WriteLine(Marshal.PtrToStringAnsi((nint)value));
+            Console.WriteLine(Marshal.PtrToStringAnsi((nint)value));
         }
     }
 }

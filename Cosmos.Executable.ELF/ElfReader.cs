@@ -1,5 +1,6 @@
 ﻿using Cosmos.Kernel.System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace Cosmos.Executable.ELF
 {
@@ -9,23 +10,18 @@ namespace Cosmos.Executable.ELF
         protected bool m_executable;
         protected bool m_switchEndianess;
         protected readonly BinaryReader m_reader;
+
         private readonly string? m_path;
         private static ElfReader? sm_exec;
+        private Thread m_thread;
 
-        // Stored argc and argv
+        // Store argc and argv and laste
         private byte** m_lastArgv;
         private int m_lastArgc;
+        private int m_exitCode;
 
-        // Use pointers because T[] might pressure the GC.
-        // TODO: Use NativeMemory.Alloc()
         private byte* m_imageBase;
-        private nuint m_imageStart;
-        private nuint m_imageEnd;
         private ImageReader m_image;
-        private LoadedSection m_code;
-        private LoadedSection m_data;
-        private LoadedSection m_bss;
-        private LoadedSection m_pltgot;
         private LoadedFunctionInfo m_fnInfo;
         private LoadedAuxInfo m_auxInfo;
 
@@ -39,7 +35,7 @@ namespace Cosmos.Executable.ELF
 
         public int Execute(string[] args)
         {
-            if (m_imageBase == null)
+            if (!m_image.IsValid)
             {
                 throw new InvalidOperationException($"Image is not loaded! Call {nameof(LoadImage)}() first.");
             }
@@ -50,7 +46,6 @@ namespace Cosmos.Executable.ELF
                 throw null!;
             }
 
-            sm_exec = this;
             if (m_lastArgv != null)
             {
                 NativeMemory.Free(m_lastArgv);
@@ -71,10 +66,22 @@ namespace Cosmos.Executable.ELF
             {
                 m_lastArgc = args.Length;
                 m_lastArgv = (byte**)NativeMemory.Alloc((nuint)(args.Length + 1), (nuint)sizeof(nint));
+                m_lastArgv[args.Length] = null;
 
+                for (int i = 0; i < args.Length; i++)
+                {
+                    string arg = args[i];
+                    byte* argPtr = (byte*)NativeMemory.Alloc((nuint)arg.Length + 1);
+                    argPtr[arg.Length] = 0;
+
+                    Encoding.ASCII.GetBytes(arg, new Span<byte>(argPtr, arg.Length)); // prefer ASCII for now. switch to UTF-8 later.
+                    m_lastArgv[i] = argPtr;
+                }
+
+                sm_exec = this;
                 Log.WriteString($"[Cosmos.Executable.Elf] Executing image...\n");
                 InvokeEntryPoint();
-                Log.WriteString($"[Cosmos.Executable.Elf] Executable returned {0}\n");
+                Log.WriteString($"[Cosmos.Executable.Elf] Executable returned {m_exitCode}\n");
             }
             finally
             {
@@ -98,29 +105,23 @@ namespace Cosmos.Executable.ELF
     }
 }
 
-internal struct LoadedSection
-{
-    internal ulong length;
-    internal ulong rva;
-}
-
+// Field types can be squeezed out to uint instead of ulong because they are vaddrs.
+// Sizes are small enough to be squeezed to ushort.
 internal struct LoadedFunctionInfo
 {
-    internal ulong initFn;
-    internal ulong finiFn;
-    internal ulong initArrayFn;
-    internal ulong finiArrayFn;
-    internal ulong entryFn;
+    internal uint initFn;
+    internal uint finiFn;
+    internal uint initArrayFn;
+    internal uint finiArrayFn;
+    internal uint entryFn;
     internal ushort initArrayFnSize;
     internal ushort finiArrayFnSize;
-
 }
 
 internal struct LoadedAuxInfo
 {
     internal uint stringTableRVA;
     internal uint stringTableSize;
-
     internal uint symbolTableRVA;
     internal uint pltOrGotRVA;
 }

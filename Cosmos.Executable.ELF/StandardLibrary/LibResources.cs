@@ -11,7 +11,7 @@
             { "fopen", (nint)(delegate* unmanaged<char*, char*, void>)&CosmosExports._Mng_fopen },
             { "fread", (nint)(delegate* unmanaged<FILE*, void*, ulong, void>)&CosmosExports._Mng_fread },
             { "halt", (nint)(delegate* unmanaged<void>)&CosmosExports._Mng_halt },
-            { "putc", (nint)(delegate* unmanaged<char, void>)&CosmosExports._Mng_putc },
+            { "putc", (nint)(delegate* unmanaged<byte, void>)&CosmosExports._Mng_putc },
             { "write", (nint)(delegate* unmanaged<byte*, void>)&CosmosExports._Mng_write },
             { "wrline", (nint)(delegate* unmanaged<byte*, void>)&CosmosExports._Mng_wrline }
         };

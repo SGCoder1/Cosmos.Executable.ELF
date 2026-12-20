@@ -22,10 +22,8 @@
             }
         }
 
-        public InteropBridge()
-        {
-            s_bridge = this;
-        }
+        public InteropBridge() => s_bridge = this;
+
         protected internal abstract void ExitApp(int code);
 
         protected internal abstract void CloseStream(FILE* stream);
@@ -39,9 +37,5 @@
         protected internal abstract void Halt();
 
         protected internal abstract void PutChar(char c);
-
-        protected internal abstract void Write(string? value);
-
-        protected internal abstract void WriteLine(string? value);
     }
 }
