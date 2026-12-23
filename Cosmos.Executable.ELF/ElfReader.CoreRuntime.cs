@@ -1,4 +1,6 @@
-﻿namespace Cosmos.Executable.ELF
+﻿using Cosmos.Kernel.System.Diagnostics;
+
+namespace Cosmos.Executable.ELF
 {
     unsafe partial class ElfReader
     {
@@ -35,6 +37,27 @@
             catch (ImageExitException ex)
             {
                 m_exitCode = ex.Code;
+                sm_exec = null;
+            }
+            catch (Exception ex)
+            {
+                Log.WriteString($"[Cosmos.Executable.ELF] An exception was thrown while executing the image.\n");
+                Log.WriteString($"[Cosmos.Executable.ELF] Message: {ex.Message}\n");
+                Log.WriteString($"[Cosmos.Executable.ELF] Stack Trace: {ex.StackTrace}\n");
+
+                int depth = 0;
+                Exception curEx = ex;
+                while (curEx.InnerException != null)
+                {
+                    depth++;
+                    curEx = curEx.InnerException;
+                    
+                    Log.WriteString($"[Cosmos.Executable.ELF] Exception Depth: {depth}\n");
+                    Log.WriteString($"[Cosmos.Executable.ELF] Message: {curEx.Message}\n");
+                    Log.WriteString($"[Cosmos.Executable.ELF] Stack Trace: {curEx.StackTrace}\n");                    
+                }
+
+                m_exitCode = ex.HResult;
                 sm_exec = null;
             }
         }

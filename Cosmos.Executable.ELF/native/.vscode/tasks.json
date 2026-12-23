@@ -44,7 +44,7 @@
 				"-c",
 				"-o",
 				"${workspaceFolder}/obj/cosmosrt0.o",
-				"${workspaceFolder}/include/cosmos.startup.c"
+				"${workspaceFolder}/impl/cosmos.startup.c"
 			],
 			"group": {
 				"kind": "build",
@@ -52,7 +52,7 @@
 			"problemMatcher": "$gcc"
 		},
 		{
-			"label": "Clang: Build cosmoslib",
+			"label": "Clang: build cosmoslib",
 			"type": "shell",
 			"command": "clang",
 			"args": [
@@ -69,8 +69,7 @@
 				"-ffreestanding",
 				"-c",
 				"${workspaceFolder}/include/cosmos.h",
-				"-o",
-				"${workspaceFolder}/obj/cosmoslib.o",
+				"${workspaceFolder}/include/cosmos.graphics.h",
 			],
 			"group": {
 				"kind": "build",
@@ -89,8 +88,8 @@
 				"--no-dynamic-linker",
 				"-z",
 				"now",
-				"-L${workspaceFolder}/test/",
-				"-lcosmos-execelf",
+//				"-L${workspaceFolder}/test/",
+//				"-lcosmos-execelf",
 				"-o",
 				"${fileDirname}/${fileBasenameNoExtension}.elf",
 				"--no-undefined-version",
@@ -103,16 +102,34 @@
 			}
 		},
 		{
-			"label": "LLD: link cosmoslib",
+			"label": "LLD: compile-link cosmoslib",
 			"type": "shell",
 			"command": "ld.lld",
 			"dependsOn": "Clang: build cosmoslib",
+			"args": [
+				"-o",
+				"${workspaceFolder}/obj/cosmoslib.o",
+				"--no-undefined-version",
+				"cosmos.o",
+				"cosmos.graphics.o"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		},
+		{
+			"label": "LLD: link cosmoslib",
+			"type": "shell",
+			"command": "ld.lld",
+			"dependsOn": "LLD: compile-link cosmoslib",
+			"dependsOrder": "sequence",
 			"args": [
 				"-shared",
 				"-o",
 				"${workspaceFolder}/test/libcosmos-execelf.so",
 				"--no-undefined-version",
-				"${fileDirname}/${fileBasenameNoExtension}.o"
+				"${workspaceFolder}/obj/cosmoslib.o"
 			],
 			"group": {
 				"kind": "build",

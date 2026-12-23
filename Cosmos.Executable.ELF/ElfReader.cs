@@ -79,13 +79,14 @@ namespace Cosmos.Executable.ELF
                 }
 
                 sm_exec = this;
-                Log.WriteString($"[Cosmos.Executable.Elf] Executing image...\n");
+                Log.WriteString("[Cosmos.Executable.Elf] Executing image...\n");
                 InvokeEntryPoint();
                 Log.WriteString($"[Cosmos.Executable.Elf] Executable returned {m_exitCode}\n");
             }
             finally
             {
                 NativeMemory.Free(m_lastArgv);
+                m_lastArgv = null;
             }
 
             return 0;

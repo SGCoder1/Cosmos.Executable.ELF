@@ -3,8 +3,14 @@ using System.Runtime.InteropServices;
 
 namespace Cosmos.Executable.ELF.StandardLibrary
 {
-    internal static unsafe class CosmosExports
+    internal static unsafe partial class CosmosExports
     {
+        [UnmanagedCallersOnly(EntryPoint = "calloc")]
+        internal static void* _Mng_calloc(nuint objLen, nuint objSize)
+        {
+            return NativeMemory.Alloc(objLen, objSize);
+        }
+        
         [UnmanagedCallersOnly(EntryPoint = "envargs")]
         internal static void _Mng_envargs(int* argc, byte*** argv)
         {
@@ -26,19 +32,39 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         [UnmanagedCallersOnly(EntryPoint = "fclose")]
         internal static void _Mng_fclose(FILE* stream)
         {
-            InteropBridge.InitializedBridge.CloseStream(stream);
+            GCHandle<Stream> hStream = GCHandle<Stream>.FromIntPtr((nint)stream);
+            hStream.Target.Close();
+            hStream.Dispose();
         }
 
         [UnmanagedCallersOnly(EntryPoint = "fflush")]
         internal static void _Mng_fflush(FILE* stream)
         {
-            InteropBridge.InitializedBridge.FlushStream(stream);
+            GCHandle<Stream> hStream = GCHandle<Stream>.FromIntPtr((nint)stream);
+            hStream.Target.Close();
         }
 
         [UnmanagedCallersOnly(EntryPoint = "fopen")]
-        internal static void _Mng_fopen(char* path, char* mode)
-        {            
-            InteropBridge.InitializedBridge.OpenStream(Marshal.PtrToStringAnsi((nint)path), Marshal.PtrToStringAnsi((nint)mode));
+        internal static FILE* _Mng_fopen(char* pPath, char* pModeStr)
+        {
+            string? path = Marshal.PtrToStringAnsi((nint)pPath);
+            string? modeStr = Marshal.PtrToStringAnsi((nint)pModeStr) ?? "r";
+            var mode = modeStr switch
+            {
+                "r" => FileMode.Open,
+                "w" => FileMode.Create,
+                "a" => FileMode.Append,
+                _ => throw new ArgumentException("Invalid file mode."),
+            };
+
+            if (path is null)
+            {
+                throw new ArgumentNullException(nameof(pPath), "Path cannot be null.");
+            }
+
+            FileStream stream = new(path, mode);
+            GCHandle<Stream> hStream = new(stream);
+            return (FILE*)GCHandle<Stream>.ToIntPtr(hStream);
         }
 
         [UnmanagedCallersOnly(EntryPoint = "fread")]
@@ -46,17 +72,43 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         {
             InteropBridge.InitializedBridge.ReadStream(stream, new Span<byte>(buffer, (int)length));
         }
+        
+        [UnmanagedCallersOnly(EntryPoint = "free")]
+        internal static void _Mng_free(void* ptr)
+        {
+            NativeMemory.Free(ptr);
+        }
 
         [UnmanagedCallersOnly(EntryPoint = "halt")]
         internal static void _Mng_halt()
         {
             Power.Halt();
         }
+        
+        [UnmanagedCallersOnly(EntryPoint = "int_tostring")]
+        internal static byte* _Mng_int_tostring(int value, byte* fmt)
+        {
+            string? f = Marshal.PtrToStringAnsi((nint)fmt);
+            string s = value.ToString(f);
+            return (byte*)Marshal.StringToHGlobalUni(s);
+        }
+        
+        [UnmanagedCallersOnly(EntryPoint = "malloc")]
+        internal static void* _Mng_malloc(nuint size)
+        {
+            return NativeMemory.Alloc(size);
+        }
 
         [UnmanagedCallersOnly(EntryPoint = "putc")]
         internal static void _Mng_putc(byte c)
         {
             Console.Write((char)c);
+        }
+
+        [UnmanagedCallersOnly(EntryPoint = "realloc")]
+        internal static void* _Mng_realloc(void* ptr, nuint size)
+        {
+            return NativeMemory.Realloc(ptr, size);
         }
 
         [UnmanagedCallersOnly(EntryPoint = "write")]
