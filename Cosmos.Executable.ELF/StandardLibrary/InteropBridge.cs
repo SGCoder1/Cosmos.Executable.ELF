@@ -22,10 +22,6 @@ namespace Cosmos.Executable.ELF.StandardLibrary
 
         public InteropBridge() => s_bridge = this;
 
-        protected internal abstract void OpenStream(string? path, string? mode);
-
-        protected internal abstract int ReadStream(FILE* stream, Span<byte> buffer);
-
         protected internal abstract NativeWindow* CreateWindow(int width, int height);
 
         protected internal abstract void DestroyWindow(NativeWindow* window);

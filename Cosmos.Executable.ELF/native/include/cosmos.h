@@ -48,7 +48,7 @@ managed extern void fflush(FILE* stream);
 managed extern FILE* fopen(const char* path, const char* mode);
 
 // Reads from the stream to the specified buffer with the specified length.
-managed extern void fread(FILE* stream, void* buf, unsigned long long len);
+managed extern size_t fread(FILE* stream, void* buf, size_t len);
 
 // Frees memory allocated by `malloc`, `calloc` or `realloc`.
 managed extern void free(void* p);

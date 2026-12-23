@@ -10,14 +10,19 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             //
             // cosmos.h
             //
+            { "calloc", (nint)(delegate* unmanaged<nuint, nuint, void*>)&CosmosExports._Mng_calloc },
             { "envargs", (nint)(delegate* unmanaged<int*, byte***, void>)&CosmosExports._Mng_envargs },
             { "exit", (nint)(delegate* unmanaged<int, void>)&CosmosExports._Mng_exit },
             { "fclose", (nint)(delegate* unmanaged<FILE*, void>)&CosmosExports._Mng_fclose },
             { "fflush", (nint)(delegate* unmanaged<FILE*, void>)&CosmosExports._Mng_fflush },
             { "fopen", (nint)(delegate* unmanaged<char*, char*, FILE*>)&CosmosExports._Mng_fopen },
-            { "fread", (nint)(delegate* unmanaged<FILE*, void*, ulong, void>)&CosmosExports._Mng_fread },
+            { "fread", (nint)(delegate* unmanaged<FILE*, void*, nuint, nuint>)&CosmosExports._Mng_fread },
+            { "free", (nint)(delegate* unmanaged<void*, void>)&CosmosExports._Mng_free },
             { "halt", (nint)(delegate* unmanaged<void>)&CosmosExports._Mng_halt },
+            { "int_tostring", (nint)(delegate* unmanaged<int, byte*, byte*>)&CosmosExports._Mng_int_tostring },
+            { "malloc", (nint)(delegate* unmanaged<nuint, void*>)&CosmosExports._Mng_malloc },
             { "putc", (nint)(delegate* unmanaged<byte, void>)&CosmosExports._Mng_putc },
+            { "realloc", (nint)(delegate* unmanaged<void*, nuint, void*>)&CosmosExports._Mng_realloc },
             { "write", (nint)(delegate* unmanaged<byte*, void>)&CosmosExports._Mng_write },
             { "wrline", (nint)(delegate* unmanaged<byte*, void>)&CosmosExports._Mng_wrline },
 

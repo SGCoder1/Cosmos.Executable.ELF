@@ -68,9 +68,11 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         }
 
         [UnmanagedCallersOnly(EntryPoint = "fread")]
-        internal static void _Mng_fread(FILE* stream, void* buffer, ulong length)
+        internal static nuint _Mng_fread(FILE* stream, void* buffer, nuint length)
         {
-            InteropBridge.InitializedBridge.ReadStream(stream, new Span<byte>(buffer, (int)length));
+            GCHandle<Stream> hStream = GCHandle<Stream>.FromIntPtr((nint)stream);
+            int len = hStream.Target.Read(new Span<byte>(buffer, (int)length));
+            return (nuint)len;
         }
         
         [UnmanagedCallersOnly(EntryPoint = "free")]
