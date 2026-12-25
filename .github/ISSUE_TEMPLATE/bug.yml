@@ -1,0 +1,69 @@
+name: Bug Report
+description: Create an issue for bugs.
+title: "[Bug]: "
+labels: ["bug"]
+type: bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report!
+  - type: textarea
+    id: describe
+    attributes:
+      label: Description
+      description: What went wrong? Be clear and cocise.
+      placeholder: ex. ELF executable crashes in my COSMOS kernel. Exected it to keep going.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction Steps
+      description: How exactly did it happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: arch
+    attributes:
+      label: Running architecture
+      description: What architecture was the ELF executable running on?
+      options:
+        - x64
+        - x86 (not supported yet)
+        - ARM64 (not supported yet)
+        - Not applicable
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: host-os
+    attributes:
+      label: Host Operating System
+      description: Your operating system used to build the ELF executable.
+      placeholder: ex. Windows 11, Linux 26.10, macOS 27.3.1
+    validations:
+      required: true
+  - type: input
+    id: cef-nl-versions
+    attributes:
+      label: Cosmos.Executable.ELF & Native Library Versions
+      description: The separate versions of the NuGet package and the Native Libary release respectively. If the package version is lower than the required version Native Library expects, the ELF executable will crash.
+      placeholder: ex. Cosmos.Executable.ELF (CEF) 0.1.3 | Native Library 0.1.2
+    validations:
+      required: true
+  - type: input
+    id: cosmos-base-version
+    attributes:
+      label: COSMOS Version
+      description: Sometimes the issues are COSMOS-related and may be out this repository's control. You may need to file a similar issue in the COSMOS repo if necessary.
+      placeholder: ex. COSMOS v3.0.104
+    validations:
+      required: true
+  - type: upload
+    id: screenshots
+    attributes:
+      label: Additional Context
+      description: Upload anything else that may help find the cause. This issue may be resolved faster if uploaded.
+    validations:
+      required: false
