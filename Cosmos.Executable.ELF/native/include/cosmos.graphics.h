@@ -10,10 +10,19 @@
     C does **not** support optional parameters. The macros right below fill in their default values instead.
 */
 
+// Draws a arc on the given canvas supplied with the default values.
 #define cvs_draw_arc_simple(cvs, col, xc, yc, xr, yr) cvs_draw_arc(cvs, col, xc, yc, xr, yr, 0, 360)
+
+// Draws a canvas (`othr`) onto the given canvas (`cvs`) supplied with the default values.
 #define cvs_draw_canvas_simple(cvs, othr, x, y) cvs_draw_canvas(cvs, othr, x, y, 255)
+
+// Draws from the `src` region of the image streched onto the `dst` region on the given canvas supplied with the default values.
 #define cvs_draw_image_rect_simple(cvs, img, dst, src) cvs_draw_image_rect(cvs, img, dst, src, 255)
-#define cvs_draw_image_simple(cvs, img, x, y, w, h) cvs_draw_image(cvs, img, x, y, 255)
+
+// Draws an image onto the given canvas supplied with default values.
+#define cvs_draw_image_simple(cvs, img, x, y) cvs_draw_image(cvs, img, x, y, 255)
+
+// Draws an image onto the given canvas including width and height. Default values are supplied.
 #define cvs_draw_image_ex_simple(cvs, img, x, y, w, h) cvs_draw_image_ex(cvs, img, x, y, w, h, 255)
 
 typedef enum {
