@@ -28,7 +28,7 @@ extern FILE* stderr;
 // Functions declarations
 //=================================================================================
 
-// Allocates contigious memory on the heap. The buffer will be zero'd out.
+// Allocates contigious memory on the heap. The buffer to be returned will be zeroed out.
 managed extern void* calloc(size_t objnum, size_t objsize);
 
 // Gets the arguments passed to the process, both its count and string array.
@@ -57,7 +57,7 @@ managed extern void free(void* p);
 managed extern void halt(void);
 
 //  Converts an integer to its string representation. The string will need to be manually freed.
-//  For `fmt`: the value is based on the .NET format string values. A NULL string if none is to be specified.
+//  For `fmt`: the value is based on the .NET format string values. A NULL string may be passed if none is to be specified.
 managed extern const char* int_tostring(size_t num, const char* fmt);
 
 // Allocates memory on the heap.
@@ -69,8 +69,8 @@ managed extern void putc(char c);
 // Reallocates memory on the heap.
 managed extern void* realloc(void* p, size_t newLen);
 
-// Writes a string to the standard output.
+// Writes a UTF-8 string to the standard output.
 managed extern void write(const char* str);
 
-// Writes a string with a newline insterted to the standard output.
+// Writes a UTF-8 string with a newline insterted to the standard output.
 managed extern void wrline(const char* str);

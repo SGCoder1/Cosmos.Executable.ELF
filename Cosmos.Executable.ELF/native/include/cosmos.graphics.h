@@ -58,17 +58,17 @@ typedef struct __cosmos_color
   ========================================================================================  
 */
 
-// Allocates a COSMOS Canvas 
+// Allocates a COSMOS Canvas.
 managed Canvas* cvs_create(int w, int h, ColorDepth depth);
 
 // Gets the Canvas instance for the entire screen. 
 managed Canvas* cvs_getfullscreen(void);
 
 // Destroys the Canvas created by `cvs_create`. 
-// If `canvas` points to the allocation of `cvs_getfullscreen`, nothing happens.
+// If `canvas` points to the instance from `cvs_getfullscreen`, nothing happens.
 managed extern void cvs_destroy(Canvas* cvs);
 
-// Fluses the underlying buffer to display.
+// Flushes the underlying buffer of the given canvas to display, if there is one.
 managed extern void cvs_display(Canvas* cvs);
 
 // Draws an arc on the given canvas.
@@ -139,13 +139,13 @@ managed extern void cvs_draw_triangle(Canvas* cvs, Color col, int v1x, int v1y, 
 // Creates a window with the given size.
 managed extern Window* win_create(int w, int h);
 
-// Destroys the allocated window. 
+// Deallocates the given window. 
 managed extern void win_destroy(Window* w);
 
 // Gets the canvas to the content rectangle of the Window
 managed extern Canvas* win_get_content(Window* w);
 
-// Gets the name for the given window. Because the .NET side uses its BCL string, it is automatically converted.
+// Gets the name for the given window as a UTF-8 string.
 // Do NOT free the returned string as the window owns it.
 managed extern const char* win_get_name(Window* w);
 
@@ -155,7 +155,7 @@ managed extern int win_get_size(Window* win, int* w, int* h);
 // Hides the given window from view.
 managed extern void win_hide(Window* w);
 
-// Sets the name of the given winow.
+// Sets the name as a UTF-8 string of the given winow.
 managed extern void win_set_name(Window* w, const char* newName);
 
 // Sets the new size of the given window.
