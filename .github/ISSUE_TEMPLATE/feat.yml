@@ -1,0 +1,45 @@
+name: Bug Report
+description: Request things to be added to Cosmos.Executable.ELF
+title: "[Feature]: "
+labels: ["feature"]
+type: bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this report!
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed Idea
+      description: What do you want to add to Cosmos.Executable.ELF?
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case
+      description: How exactly do you plan this new feature should do?
+    validations:
+      required: true
+  - type: dropdown
+    id: arch
+    attributes:
+      label: Architecture
+      description: What architecture do you want to support this for?
+      multiple: true
+      options:
+        - x64
+        - x86 (not supported yet)
+        - ARM64 (not supported yet)
+        - All
+      default: None
+    validations:
+      required: true
+  - type: upload
+    id: screenshots
+    attributes:
+      label: Additional Context
+      description: Upload anything else related to your feature request.
+    validations:
+      required: false
