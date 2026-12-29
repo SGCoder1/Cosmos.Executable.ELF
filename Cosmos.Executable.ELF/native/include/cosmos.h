@@ -56,18 +56,54 @@ managed extern void free(void* p);
 // Halts the entire system. This function is not designed to return.
 managed extern void halt(void);
 
-//  Converts an integer to its string representation. The string will need to be manually freed.
-//  For `fmt`: the value is based on the .NET format string values. A NULL string may be passed if none is to be specified.
+// Converts an integer to its string representation. The string will need to be manually freed.
+// For `fmt`: the value is based on the .NET format string values. A NULL string may be passed if none is to be specified.
 managed extern const char* int_tostring(size_t num, const char* fmt);
 
 // Allocates memory on the heap.
 managed extern void* malloc(size_t len);
+
+// Compares the given memory buffers with the given byte count. 
+// Return values are based on [the standard library](https://en.cppreference.com/c/string/byte/memcmp).
+managed extern int memcmp(const void* lhs, const void* rhs, size_t len);
+
+// Copies from `src` to `dst` until either `len` bytes are copied or the first occurence of `c` is found and copied.
+managed extern void* memccpy(void* restrict dst, const void* restrict src, uint8_t c, size_t len);
+
+// DEPRECATION WARNING: While this function exists in C, .NET handles overlapping buffers. This function may be deprecated in v0.1.5.
+// Copies `len` bytes from `src` to `dst`.
+managed extern void* memcpy(void* restrict dst, const void* restrict src, size_t len);
+
+// Copies `len` bytes from `src` to `dst`. If buffers overlap, it is handled.
+managed extern void* memmove(void* dst, const void* src, size_t len);
+
+// Copies `c` as to the given buffer. `len` specifies how many bytes to copy.
+managed extern void* memset(void* dst, uint8_t c, size_t len);
 
 // Writes a char to the standard output.
 managed extern void putc(char c);
 
 // Reallocates memory on the heap.
 managed extern void* realloc(void* p, size_t newLen);
+
+// Reads a character from the standard input.
+managed extern char rdchar();
+
+// Reads a line from the standard input and copies the contents to `buf`.
+managed extern int rdline(void* buf);
+
+// Compares the given strings. Return values are based on [the standard library](https://en.cppreference.com/c/string/byte/strcmp). 
+managed extern int strcmp(const char* lhs, const char* rhs);
+
+// Gets the character count of the given string.
+managed extern size_t strlen(const char* str);
+
+// Compares the given strings with the given maximum amount of characters. 
+// Return values are based on [the standard library](https://en.cppreference.com/c/string/byte/strncmp). 
+managed extern int strncmp(const char* lhs, const char* rhs, size_t len);
+
+// Finds the first occurence of substring `sub` in the given string `str`. 
+managed extern char* substr(const char* str, const char* sub);
 
 // Writes a UTF-8 string to the standard output.
 managed extern void write(const char* str);

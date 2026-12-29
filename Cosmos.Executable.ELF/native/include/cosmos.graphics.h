@@ -35,22 +35,19 @@ typedef enum {
 
 typedef struct __cosmos_opaque_g_hnd_ { int unused; } Font, TrueTypeFont, Image, Canvas, Window;
 
-typedef struct __cosmos_point
-{
+typedef struct __cosmos_point_ {
   int x;
   int y;
 } Point;
 
-typedef struct __cosmos_rect
-{
+typedef struct __cosmos_rect_ {
   int x;
   int y;
   int w;
   int h;
 } Rectangle;
 
-typedef struct __cosmos_color
-{
+typedef struct __cosmos_color_ {
   char a;
   char r;
   char g;
@@ -158,8 +155,11 @@ managed extern Canvas* win_get_content(Window* w);
 // Do NOT free the returned string as the window owns it.
 managed extern const char* win_get_name(Window* w);
 
-// Gets the size from the given window.
-managed extern int win_get_size(Window* win, int* w, int* h);
+// Gets the position of the given window.
+managed extern void win_get_pos(Window* win, int* x, int* y);
+
+// Gets the size of the given window.
+managed extern void win_get_size(Window* win, int* w, int* h);
 
 // Hides the given window from view.
 managed extern void win_hide(Window* w);
@@ -172,3 +172,6 @@ managed extern void win_set_size(Window* w, int nw, int nh);
 
 // Brings the given window into view.
 managed extern void win_show(Window* w);
+
+// Gets whether the window is visible (shown).
+managed extern bool win_visible(Window* w);
