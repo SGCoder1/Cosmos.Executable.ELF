@@ -70,7 +70,7 @@ managed extern int memcmp(const void* lhs, const void* rhs, size_t len);
 // Copies from `src` to `dst` until either `len` bytes are copied or the first occurence of `c` is found and copied.
 managed extern void* memccpy(void* restrict dst, const void* restrict src, uint8_t c, size_t len);
 
-// DEPRECATION WARNING: While this function exists in C, .NET handles overlapping buffers. This function may be deprecated in v0.1.5.
+// DEPRECATED: While this function exists in C, .NET handles overlapping buffers. This function is deprecated and will be removed. Use `memmove` instead.
 // Copies `len` bytes from `src` to `dst`.
 managed extern void* memcpy(void* restrict dst, const void* restrict src, size_t len);
 
