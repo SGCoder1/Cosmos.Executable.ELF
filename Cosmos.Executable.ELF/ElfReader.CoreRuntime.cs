@@ -1,4 +1,5 @@
 ﻿using Cosmos.Kernel.System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace Cosmos.Executable.ELF
 {
@@ -19,6 +20,24 @@ namespace Cosmos.Executable.ELF
             }
         }
 
+        internal void ExecuteBlocking(int argc, byte** argv)
+        {
+            m_lastArgc = argc;
+            m_lastArgv = argv;
+
+            try
+            {
+                ElfReader? before = sm_exec;
+                sm_exec = this;
+                InvokeEntryPointInternal();
+            }
+            finally
+            {
+                NativeMemory.Free(argv);
+                m_lastArgv = null;
+            }
+        }
+
         private void InvokeEntryPoint()
         {
             sm_exec = this;
@@ -31,6 +50,8 @@ namespace Cosmos.Executable.ELF
             try
             {
                 nuint calculatedOffset = m_image.CalculateImageOffset(m_fnInfo.entryFn);
+                
+                Log.WriteString("[Cosmos.Executable.Elf] Executing image...\n");
                 delegate* unmanaged[Cdecl]<void> fn = (delegate* unmanaged[Cdecl]<void>)(m_imageBase + calculatedOffset);
                 fn();
             }
@@ -38,10 +59,11 @@ namespace Cosmos.Executable.ELF
             {
                 m_exitCode = ex.Code;
                 sm_exec = null;
+                Log.WriteString($"[Cosmos.Executable.ELF] Program exited with code {ex.Code}.\n");
             }
             catch (Exception ex)
             {
-                Log.WriteString($"[Cosmos.Executable.ELF] An exception was thrown while executing the image.\n");
+                Log.WriteString("[Cosmos.Executable.ELF] An exception was thrown while executing the image.\n");
                 Log.WriteString($"[Cosmos.Executable.ELF] Message: {ex.Message}\n");
                 Log.WriteString($"[Cosmos.Executable.ELF] Stack Trace: {ex.StackTrace}\n");
 

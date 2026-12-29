@@ -78,10 +78,7 @@ namespace Cosmos.Executable.ELF
                     m_lastArgv[i] = argPtr;
                 }
 
-                sm_exec = this;
-                Log.WriteString("[Cosmos.Executable.Elf] Executing image...\n");
                 InvokeEntryPoint();
-                Log.WriteString($"[Cosmos.Executable.Elf] Executable returned {m_exitCode}\n");
             }
             finally
             {
