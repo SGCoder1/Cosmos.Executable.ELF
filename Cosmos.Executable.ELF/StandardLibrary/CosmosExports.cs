@@ -145,10 +145,18 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         internal static char _Mng_rdchar() => (char)Console.Read();
 
         [UnmanagedCallersOnly(EntryPoint = "rdline")]
-        internal static int _Mng_rdline(void* buffer)
+        internal static int _Mng_rdline(void* buffer, nuint length)
         {
             string? line = Console.ReadLine();
-            int result = Encoding.ASCII.GetBytes(line ?? string.Empty, new Span<byte>(buffer, line?.Length ?? 0));
+
+            nuint actualLength = (nuint)(line?.Length ?? 0);
+            if (actualLength > length)
+            {
+                actualLength = length;
+            }
+
+            int result = Encoding.ASCII.GetBytes(line ?? string.Empty, new Span<byte>(buffer, (int)Math.Min(length, actualLength)));
+            *((byte*)buffer + actualLength) = 0;
             return result;
         }
 

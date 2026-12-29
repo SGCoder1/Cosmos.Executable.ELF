@@ -89,8 +89,8 @@ managed extern void* realloc(void* p, size_t newLen);
 // Reads a character from the standard input.
 managed extern char rdchar();
 
-// Reads a line from the standard input and copies the contents to `buf`.
-managed extern int rdline(void* buf);
+// Reads a line from the standard input and copies the contents to `buf`. `len` specifies the maximum byte count of `buf`.
+managed extern int rdline(void* buf, size_t len);
 
 // Compares the given strings. Return values are based on [the standard library](https://en.cppreference.com/c/string/byte/strcmp). 
 managed extern int strcmp(const char* lhs, const char* rhs);

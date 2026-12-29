@@ -29,7 +29,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             { "putc", (nint)(delegate* unmanaged<byte, void>)&CosmosExports._Mng_putc },
             { "realloc", (nint)(delegate* unmanaged<void*, nuint, void*>)&CosmosExports._Mng_realloc },
             { "rdchar", (nint)(delegate* unmanaged<char>)&CosmosExports._Mng_rdchar },
-            { "rdline", (nint)(delegate* unmanaged<void*, int>)&CosmosExports._Mng_rdline },
+            { "rdline", (nint)(delegate* unmanaged<void*, nuint, int>)&CosmosExports._Mng_rdline },
             { "strcmp", (nint)(delegate* unmanaged<char*, char*, int>)&CosmosExports._Mng_strcmp },
             { "strlen", (nint)(delegate* unmanaged<byte*, nuint>)&CosmosExports._Mng_strlen },
             { "strncmp", (nint)(delegate* unmanaged<void*, void*, nuint, int>)&CosmosExports._Mng_strncmp },
