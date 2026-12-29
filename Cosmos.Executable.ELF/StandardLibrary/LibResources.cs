@@ -79,6 +79,19 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             { "win_show", (nint)(delegate* unmanaged<NativeWindow*, void>)&CosmosExports._Mng_win_show },
             { "win_visible", (nint)(delegate* unmanaged<NativeWindow*, int*, int*, bool>)&CosmosExports._Mng_win_visible },
 
+            //
+            // cosmos.input.h
+            //
+            { "kb_poll_flags", (nint)(delegate* unmanaged<KeyFlags>)&CosmosExports._Mng_kb_poll_flags },
+            { "kb_rdkey", (nint)(delegate* unmanaged<NativeKeyEvent*, bool>)&CosmosExports._Mng_kb_rdkey },
+            { "kb_rdkeyb", (nint)(delegate* unmanaged<NativeKeyEvent>)&CosmosExports._Mng_kb_rdkeyb },
+            { "ms_poll_info", (nint)(delegate* unmanaged<NativeMouseInfo*, void>)&CosmosExports._Mng_ms_poll_info },
+            { "ms_get_pos", (nint)(delegate* unmanaged<int*, int*, void>)&CosmosExports._Mng_ms_get_pos },
+            { "ms_get_screensize", (nint)(delegate* unmanaged<int*, int*, void>)&CosmosExports._Mng_ms_get_screensize },
+            { "ms_get_sensitivity", (nint)(delegate* unmanaged<float>)&CosmosExports._Mng_ms_get_sensitivity },
+            { "ms_reset_scroll", (nint)(delegate* unmanaged<void>)&CosmosExports._Mng_ms_reset_scroll },
+            { "ms_set_pos", (nint)(delegate* unmanaged<int, int, void>)&CosmosExports._Mng_ms_set_pos },
+            { "ms_set_screensize", (nint)(delegate* unmanaged<int, int, void>)&CosmosExports._Mng_ms_set_screensize }
         };
     }
 }
