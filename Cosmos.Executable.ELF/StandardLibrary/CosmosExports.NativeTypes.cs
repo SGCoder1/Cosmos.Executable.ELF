@@ -1,5 +1,4 @@
-﻿using Cosmos.Kernel.System.FileSystem;
-using Cosmos.Kernel.System.Input;
+﻿using Cosmos.Kernel.System.Input;
 using System.Runtime.InteropServices;
 
 namespace Cosmos.Executable.ELF.StandardLibrary
@@ -31,7 +30,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         internal char kchr;
         internal KeyEvent.KeyEventType state;
     }
-    
+
     [StructLayout(LayoutKind.Sequential)]
     internal struct NativeMouseInfo
     {

@@ -30,7 +30,7 @@ namespace Cosmos.Executable.ELF
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly nuint CalculateImageOffset(nuint virtualAddr) => (nuint)(virtualAddr - m_start);
+        internal readonly nuint CalculateImageOffset(nuint virtualAddr) => virtualAddr - m_start;
 
         internal readonly Span<T> GetImageChunk<T>(nuint virtualAddr, int rawSize) where T : unmanaged
         {

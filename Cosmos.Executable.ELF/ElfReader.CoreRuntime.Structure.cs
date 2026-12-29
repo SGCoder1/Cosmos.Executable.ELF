@@ -1,5 +1,4 @@
-﻿using Cosmos.Kernel.System.Graphics;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Cosmos.Executable.ELF

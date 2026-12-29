@@ -35,7 +35,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         {
             InteropBridge.InitializedBridge.GetWindowSize(window, ref *width, ref *height);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "win_get_pos")]
         internal static void _Mng_win_get_pos(NativeWindow* window, int* x, int* y)
         {

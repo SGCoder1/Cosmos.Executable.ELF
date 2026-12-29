@@ -51,10 +51,10 @@ namespace Cosmos.Executable.ELF
                 {
                     depth++;
                     curEx = curEx.InnerException;
-                    
+
                     Log.WriteString($"[Cosmos.Executable.ELF] Exception Depth: {depth}\n");
                     Log.WriteString($"[Cosmos.Executable.ELF] Message: {curEx.Message}\n");
-                    Log.WriteString($"[Cosmos.Executable.ELF] Stack Trace: {curEx.StackTrace}\n");                    
+                    Log.WriteString($"[Cosmos.Executable.ELF] Stack Trace: {curEx.StackTrace}\n");
                 }
 
                 m_exitCode = ex.HResult;

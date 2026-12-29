@@ -50,7 +50,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             GCHandle<Canvas> cvs = GCHandle<Canvas>.FromIntPtr((nint)canvas);
             cvs.Target.DrawArc(FromNativeColor(color), xc, yc, xr, yr, startAngle, endAngle);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_array")]
         internal static void _Mng_cvs_draw_array(_NativeCanvas* canvas, _NativeColor* nColors, int nColLen, int x, int y, int w, int h)
         {
@@ -65,7 +65,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             GCHandle<Canvas> cvs = GCHandle<Canvas>.FromIntPtr((nint)canvas);
             cvs.Target.DrawArray(colors, x, y, w, h);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_canvas")]
         internal static void _Mng_cvs_draw_canvas(_NativeCanvas* canvas, _NativeCanvas* otherCanvas, int x, int y, byte opc)
         {
@@ -73,7 +73,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             GCHandle<Canvas> othr = GCHandle<Canvas>.FromIntPtr((nint)otherCanvas);
             cvs.Target.DrawCanvas(othr.Target, x, y, opc);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_char")]
         internal static void _Mng_cvs_draw_char(_NativeCanvas* canvas, char c, _NativeFont* font, _NativeColor color, int x, int y)
         {
@@ -81,7 +81,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             GCHandle<Font> fnt = GCHandle<Font>.FromIntPtr((nint)font);
             cvs.Target.DrawChar(c, fnt.Target, FromNativeColor(color), x, y);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_circle")]
         internal static void _Mng_cvs_draw_circle(_NativeCanvas* canvas, _NativeColor color, int xc, int yc, int radius)
         {
@@ -95,28 +95,28 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             GCHandle<Canvas> cvs = GCHandle<Canvas>.FromIntPtr((nint)canvas);
             cvs.Target.DrawEllipse(FromNativeColor(color), xc, yc, xr, yr);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_filled_circle")]
         internal static void _Mng_cvs_draw_filled_circle(_NativeCanvas* canvas, _NativeColor color, int xc, int yc, int radius)
         {
             GCHandle<Canvas> cvs = GCHandle<Canvas>.FromIntPtr((nint)canvas);
             cvs.Target.DrawFilledCircle(FromNativeColor(color), xc, yc, radius);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_filled_ellipse")]
         internal static void _Mng_cvs_draw_filled_ellipse(_NativeCanvas* canvas, _NativeColor color, int xc, int yc, int xr, int yr)
         {
             GCHandle<Canvas> cvs = GCHandle<Canvas>.FromIntPtr((nint)canvas);
             cvs.Target.DrawFilledEllipse(FromNativeColor(color), xc, yc, xr, yr);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_filled_rectangle")]
         internal static void _Mng_cvs_draw_filled_rectangle(_NativeCanvas* canvas, _NativeColor color, int x, int y, int width, int height)
         {
             GCHandle<Canvas> cvs = GCHandle<Canvas>.FromIntPtr((nint)canvas);
             cvs.Target.DrawFilledRectangle(FromNativeColor(color), x, y, width, height);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_image_rect")]
         internal static void _Mng_cvs_draw_image_rect(_NativeCanvas* canvas, _NativeImage* image, Rectangle dst, Rectangle src, byte opacity)
         {
@@ -140,7 +140,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             GCHandle<Image> img = GCHandle<Image>.FromIntPtr((nint)image);
             cvs.Target.DrawImage(img.Target, x, y, width, height, opacity);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_line")]
         internal static void _Mng_cvs_draw_line(_NativeCanvas* canvas, _NativeColor color, int x1, int y1, int x2, int y2)
         {
@@ -154,7 +154,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             GCHandle<Canvas> cvs = GCHandle<Canvas>.FromIntPtr((nint)canvas);
             cvs.Target.DrawPoint(FromNativeColor(color), x, y);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_polygon")]
         internal static void _Mng_cvs_draw_polygon(_NativeCanvas* canvas, _NativeColor color, Point* points, int pointCount)
         {
@@ -167,7 +167,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             GCHandle<Canvas> cvs = GCHandle<Canvas>.FromIntPtr((nint)canvas);
             cvs.Target.DrawPolygon(FromNativeColor(color), pts);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_rectangle")]
         internal static void _Mng_cvs_draw_rectangle(_NativeCanvas* canvas, _NativeColor color, int x, int y, int width, int height)
         {
@@ -189,7 +189,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
 
             cvs.Target.DrawString(str, fnt.Target, FromNativeColor(color), x, y);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_string_ttf")]
         internal static void _Mng_cvs_draw_string_ttf(_NativeCanvas* canvas, byte* pStr, _NativeFont* font, _NativeColor color, int x, int y)
         {
@@ -204,7 +204,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
 
             cvs.Target.DrawString(str, fnt.Target, FromNativeColor(color), x, y);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "cvs_draw_triangle")]
         internal static void _Mng_cvs_draw_triangle(_NativeCanvas* canvas, _NativeColor color, int vx1, int vy1, int vx2, int vy2, int vx3, int vy3)
         {

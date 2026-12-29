@@ -95,14 +95,14 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             Span<byte> sRhs = new(right, (int)length);
             return sLhs.SequenceCompareTo(sRhs);
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "memcpy")]
         internal static void* _Mng_memcpy(void* dst, void* src, nuint length)
         {
             Unsafe.CopyBlockUnaligned(ref *(byte*)dst, ref *(byte*)src, (uint)length);
             return dst;
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "memccpy")]
         internal static void* _Mng_memccpy(void* dst, void* src, byte c, nuint length)
         {
@@ -120,7 +120,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
 
             return dst;
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "memmove")]
         internal static void* _Mng_memmove(void* dst, void* src, nuint length)
         {

@@ -121,7 +121,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             *x = MouseManager.X;
             *y = MouseManager.Y;
         }
-        
+
         [UnmanagedCallersOnly(EntryPoint = "ms_get_screensize")]
         internal static void _Mng_ms_get_screensize(int* w, int* h)
         {

@@ -37,9 +37,9 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         protected internal abstract bool GetWindowVisibility(NativeWindow* window);
 
         protected internal abstract void SetWindowVisibility(NativeWindow* window, bool visible);
-        
+
         protected internal abstract void SetUtf8StringForWindow(NativeWindow* window, byte* name);
-        
+
         protected internal abstract int SetWindowSize(NativeWindow* window, int width, int height);
     }
 }
