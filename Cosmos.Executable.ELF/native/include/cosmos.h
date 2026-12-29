@@ -34,6 +34,9 @@ managed extern void* calloc(size_t objnum, size_t objsize);
 // Gets the arguments passed to the process, both its count and string array.
 managed extern void envargs(int* argc, char*** argv);
 
+// Executes another ELF program with the given path and arguments. Blocks the thread until the executable returns.
+managed extern int execelf(const char* path, int argc, const char* argv[]);
+
 // Exits the process. This function is not designed to return.
 managed extern void exit(int code);
 

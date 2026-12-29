@@ -25,6 +25,21 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         [UnmanagedCallersOnly(EntryPoint = "exit")]
         internal static void _Mng_exit(int code) => throw new ImageExitException(code);
 
+        [UnmanagedCallersOnly(EntryPoint = "execelf")]
+        internal static NFuncCallResult _Mng_execelf(byte* path, int argc, byte** argv)
+        {
+            string? p = Marshal.PtrToStringAnsi((nint)path);
+            if (p is null)
+            {
+                return NFuncCallResult.VarNull;
+            }
+
+            ElfReader reader = ElfReader.Open(File.OpenRead(p));
+            reader.LoadImage();
+            reader.ExecuteBlocking(argc, argv);
+            return NFuncCallResult.Success;
+        }
+
         [UnmanagedCallersOnly(EntryPoint = "fclose")]
         internal static void _Mng_fclose(FILE* stream)
         {

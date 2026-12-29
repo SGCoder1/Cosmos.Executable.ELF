@@ -38,6 +38,20 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         internal int delta; // scroll delta
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    internal unsafe struct NativeThread
+    {
+        internal nuint id;
+        internal NativeThreadState* state;
+    }
+
+    internal struct NativeThreadState
+    {
+        internal int result;
+        internal bool detached;
+        internal bool returned;
+        internal nint threadHnd;
+    }
 
     internal enum KeyFlags
     {
@@ -56,5 +70,20 @@ namespace Cosmos.Executable.ELF.StandardLibrary
         LMB = 2,  // left mouse button
         MMB = 4,  // middle mouse button
         RMB = 8,  // right mouse button
+    }
+
+    internal enum ThreadResult
+    {
+        Success = 0,
+        Error = 1,
+        Busy = 0x0f,
+        TimedOut = 0x1f,
+        NoMem = 0xff,
+    }
+
+    internal enum NFuncCallResult
+    {
+        Success,
+        VarNull,
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Cosmos.Kernel.System.Graphics;
 using System.Drawing;
+using unsafe NativeThreadStart = delegate* unmanaged<void*, int>;
 
 namespace Cosmos.Executable.ELF.StandardLibrary
 {
@@ -13,6 +14,7 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             { "calloc", (nint)(delegate* unmanaged<nuint, nuint, void*>)&CosmosExports._Mng_calloc },
             { "envargs", (nint)(delegate* unmanaged<int*, byte***, void>)&CosmosExports._Mng_envargs },
             { "exit", (nint)(delegate* unmanaged<int, void>)&CosmosExports._Mng_exit },
+            { "execelf", (nint)(delegate* unmanaged<byte*, int, byte**, NFuncCallResult>)&CosmosExports._Mng_execelf },
             { "fclose", (nint)(delegate* unmanaged<FILE*, void>)&CosmosExports._Mng_fclose },
             { "fflush", (nint)(delegate* unmanaged<FILE*, void>)&CosmosExports._Mng_fflush },
             { "fopen", (nint)(delegate* unmanaged<char*, char*, FILE*>)&CosmosExports._Mng_fopen },
@@ -91,7 +93,17 @@ namespace Cosmos.Executable.ELF.StandardLibrary
             { "ms_get_sensitivity", (nint)(delegate* unmanaged<float>)&CosmosExports._Mng_ms_get_sensitivity },
             { "ms_reset_scroll", (nint)(delegate* unmanaged<void>)&CosmosExports._Mng_ms_reset_scroll },
             { "ms_set_pos", (nint)(delegate* unmanaged<int, int, void>)&CosmosExports._Mng_ms_set_pos },
-            { "ms_set_screensize", (nint)(delegate* unmanaged<int, int, void>)&CosmosExports._Mng_ms_set_screensize }
+            { "ms_set_screensize", (nint)(delegate* unmanaged<int, int, void>)&CosmosExports._Mng_ms_set_screensize },
+
+            //
+            // cosmos.thread.h
+            //
+            { "thrd_create", (nint)(delegate* unmanaged<NativeThread*, NativeThreadStart, void*, ThreadResult>)&CosmosExports._Mng_thrd_create },
+            { "thrd_current", (nint)(delegate* unmanaged<NativeThread>)&CosmosExports._Mng_thrd_current },
+            { "thrd_equal", (nint)(delegate* unmanaged<NativeThread, NativeThread, bool>)&CosmosExports._Mng_thrd_equal },
+            { "thrd_exit", (nint)(delegate* unmanaged<int, void>)&CosmosExports._Mng_thrd_exit },
+            { "thrd_detach", (nint)(delegate* unmanaged<NativeThread, ThreadResult>)&CosmosExports._Mng_thrd_detach },
+            { "thrd_join", (nint)(delegate* unmanaged<NativeThread, int*, ThreadResult>)&CosmosExports._Mng_thrd_join } 
         };
     }
 }
