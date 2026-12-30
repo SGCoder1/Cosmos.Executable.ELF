@@ -2,18 +2,32 @@
 {
     internal sealed partial class Elf32Reader : ElfReader
     {
+        private IRelocationPatcher<Elf32Symbol>? m_patcher;
+
         internal Elf32Reader(Stream stream) : base(stream)
         {
         }
 
         public override void LoadDependency(string fileName, ElfReader reader)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(reader, nameof(reader));
+            if (reader is not Elf64Reader)
+            {
+                throw new InvalidOperationException("Cannot load as a dependency because of architecure mismatch.");
+            }
+
+            if (this == reader)
+            {
+                return;
+            }
+
+            string path = string.IsNullOrEmpty(reader.FSPath) ? fileName : reader.FSPath;
+            deps.TryAdd(path, reader);
         }
 
         public override void UnloadDependency(string fileName)
         {
-            throw new NotImplementedException();
+            deps.Remove(fileName);
         }
 
         public unsafe override void LoadImage()
@@ -40,18 +54,54 @@
                 throw null!;
             }
 
-            m_executable = (ImageType)header.elfType == ImageType.Executable;
+            ValidateImageType(header.elfType);
             SetEntryPoint(header.entryPointRVA);
 
-            Elf32ProgramHeader[] progs = new Elf32ProgramHeader[programHeaderLength];
+            uint imageStartRva = uint.MaxValue;
+            uint imageEndRva = 0;
 
+            Elf32ProgramHeader[] progs = new Elf32ProgramHeader[programHeaderLength];
+            for (int i = 0; i < programHeaderLength; i++)
+            {
+                Elf32ProgramHeader progHeader = progs[i];
+                ProgramHeaderFlags flags = (ProgramHeaderFlags)progHeader.flags;
+                ProgramHeaderType type = (ProgramHeaderType)progHeader.type;
+
+                if (flags == ProgramHeaderFlags.Invalid)
+                {
+                    ExceptionHelpers.ThrowBadImage(FSPath);
+                    throw null!;
+                }
+
+                if (type == ProgramHeaderType.Loadable)
+                {
+                    if (progHeader.virtualAddr < imageStartRva)
+                    {
+                        imageStartRva = progHeader.virtualAddr;
+                    }
+
+                    if (progHeader.virtualAddr + progHeader.memorySize > imageEndRva)
+                    {
+                        imageEndRva = progHeader.virtualAddr + progHeader.memorySize;
+                    }
+                }
+            }
+
+            if (!AllocateImageBase(imageStartRva, imageEndRva))
+            {
+                throw new InvalidOperationException("Image could not be loaded.");
+            }
+
+            m_patcher = Create32BitPatcher(header.machine);
             m_reader.BaseStream.Position = header.programHeaderOffset;
+
             for (int i = 0; i < programHeaderLength; i++)
             {
                 // Buffer first before parsing. We're going to be seeking again.
                 progs[i] = m_reader.Read<Elf32ProgramHeader>();
             }
 
+            Elf32ProgramHeader dynamicHeader = default;
             for (int i = 0; i < programHeaderLength; i++)
             {
                 Elf32ProgramHeader progHeader = progs[i];
@@ -81,18 +131,23 @@
 
                 if (type == ProgramHeaderType.Dyanmic)
                 {
-
+                    dynamicHeader = progHeader;
+                    continue;
                 }
 
                 if (type == ProgramHeaderType.Loadable)
                 {
-                    if (!TryLoadSection(progHeader))
+                    if (!TryLoadSection((ElfCompatProgramHeader)progHeader))
                     {
                         throw new InvalidOperationException("Expected header should load properly.");
                     }
                 }
             }
-        }
 
+            if (!TryLoadDynamic(m_patcher!, dynamicHeader))
+            {
+                throw new InvalidOperationException("Expected header should load proprly.");
+            }
+        }
     }
 }

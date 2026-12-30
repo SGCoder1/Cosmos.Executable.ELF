@@ -43,10 +43,9 @@
 
             if (!IsCompatible(GetCurrentArchitecture(), (ElfArchitecture)header.machine))
             {
-                //ExceptionHelpers.ThrowUnloadbleArchitecture((ElfArchitecture)header.machine);
-                //throw null!;
+                ExceptionHelpers.ThrowUnloadbleArchitecture((ElfArchitecture)header.machine);
+                throw null!;
             }
-
 
             int programHeaderLength = header.programHeaderCount;
             if (programHeaderLength == 0 && header.entryPointRVA != 0)
@@ -55,13 +54,7 @@
                 throw null!;
             }
 
-            switch ((ImageType)header.elfType)
-            {
-                case ImageType.RelocatableObject: throw new NotSupportedException("Relocatable object files are not supported.");
-                case ImageType.DynamicLibrary: break;
-                case ImageType.Executable: m_executable = true; break;
-            }
-
+            ValidateImageType(header.elfType);
             SetEntryPoint(header.entryPointRVA);
 
             Elf64ProgramHeader[] progs = new Elf64ProgramHeader[programHeaderLength];
@@ -158,7 +151,7 @@
 
                 if (type == ProgramHeaderType.Loadable)
                 {
-                    if (!TryLoadSection(progHeader))
+                    if (!TryLoadSection((ElfCompatProgramHeader)progHeader))
                     {
                         throw new InvalidOperationException("Expected header should load properly.");
                     }

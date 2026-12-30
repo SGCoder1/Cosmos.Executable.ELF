@@ -186,14 +186,13 @@ namespace Cosmos.Executable.ELF
     //
     public struct Elf32Symbol
     {
-        public Elf32_Word st_name;          // st_name: Symbol name (string tbl index)
-        public Elf32_Addr st_value;         // st_value: Symbol value
-        public Elf32_Word st_size;          // st_size: Symbol size
+        public Elf32_Word name;             // st_name: Symbol name (string tbl index)
+        public Elf32_Addr value;            // st_value: Symbol value
+        public Elf32_Word size;             // st_size: Symbol size
         public byte info;                   // st_info: Symbol type and binding
         public byte visibility;             // st_other: Symbol visibility
         public Elf32_Section sectionIndex;  // st_shndx: Section index
     }
-
 
     public struct Elf64Symbol
     {

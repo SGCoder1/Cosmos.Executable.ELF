@@ -5,61 +5,7 @@ namespace Cosmos.Executable.ELF
 {
     partial class ElfReader
     {
-        protected unsafe bool TryLoadSection(Elf32ProgramHeader header)
-        {
-            ProgramHeaderType type = (ProgramHeaderType)header.type;
-            ProgramHeaderFlags flags = (ProgramHeaderFlags)header.flags;
-            ProgramHeaderFlags pflRX = ProgramHeaderFlags.Readable | ProgramHeaderFlags.Executable;
-
-            if (!m_image.IsValid)
-            {
-                return false;
-            }
-
-            if ((flags & pflRX) == pflRX)
-            {
-                CopyProgramSegment(header.virtualAddr, header.fileOffset, header.fileSize);
-                return true;
-            }
-
-            if (type == ProgramHeaderType.Loadable)
-            {
-                if ((flags & ProgramHeaderFlags.Executable) != 0)
-                {
-                    if (header.memorySize != header.fileSize) // I believe that they should be the same...
-                    {
-                        throw new InvalidOperationException("The code execution segment (.text) is malformed.");
-                    }
-
-                    Span<byte> codeBytes = m_image.GetImageChunk<byte>(header.virtualAddr, (int)header.memorySize);
-                    m_reader.BaseStream.Seek(header.fileOffset, SeekOrigin.Begin);
-                    m_reader.Read(codeBytes);
-
-                    int index = codeBytes.IndexOfAnyExcept((byte)0);
-                    if (index < 0)
-                    {
-                        throw new InvalidOperationException("Bytes for the .text section should not be all zeros.");
-                    }
-
-                    m_executable = true;
-                }
-                else
-                {
-                    if (header.fileSize > header.memorySize)
-                    {
-                        throw new InvalidOperationException("Content size is bigger than the memory allocation.");
-                    }
-
-                    CopyProgramSegment(header.virtualAddr, header.fileOffset, header.fileSize);
-                }
-
-                return true;
-            }
-
-            return false;
-        }
-
-        protected unsafe bool TryLoadSection(Elf64ProgramHeader header)
+        private protected bool TryLoadSection(ElfCompatProgramHeader header)
         {
             ProgramHeaderType type = (ProgramHeaderType)header.type;
             ProgramHeaderFlags flags = (ProgramHeaderFlags)header.flags;
@@ -77,7 +23,7 @@ namespace Cosmos.Executable.ELF
 
             if ((flags & pflRX) == pflRX)
             {
-                CopyProgramSegment((nuint)header.virtualAddr, header.fileOffset, (nuint)header.fileSize);
+                CopyProgramSegment(header.virtualAddr, header.fileOffset, header.fileSize);
                 return true;
             }
 
@@ -90,7 +36,7 @@ namespace Cosmos.Executable.ELF
                     throw new InvalidOperationException("The code execution segment (.text) is malformed.");
                 }
 
-                Span<byte> codeBytes = m_image.GetImageChunk<byte>((nuint)header.virtualAddr, (int)header.memorySize);
+                Span<byte> codeBytes = m_image.GetImageChunk<byte>(header.virtualAddr, (int)header.memorySize);
                 m_reader.BaseStream.Seek((long)header.fileOffset, SeekOrigin.Begin);
                 m_reader.Read(codeBytes);
 
@@ -109,12 +55,12 @@ namespace Cosmos.Executable.ELF
                     throw new InvalidOperationException("Content size is bigger than the memory allocation.");
                 }
 
-                CopyProgramSegment((nuint)header.virtualAddr, header.fileOffset, (nuint)header.fileSize);
+                CopyProgramSegment(header.virtualAddr, header.fileOffset, header.fileSize);
 
                 long remaining = (long)(header.memorySize - header.fileSize);
                 if (remaining > 0)
                 {
-                    Span<byte> remainBytes = m_image.GetImageChunk<byte>((nuint)(header.virtualAddr + header.fileSize), (int)remaining);
+                    Span<byte> remainBytes = m_image.GetImageChunk<byte>(header.virtualAddr + header.fileSize, (int)remaining);
                     remainBytes.Clear();
                 }
             }
@@ -271,6 +217,164 @@ namespace Cosmos.Executable.ELF
             return true;
         }
 
+        protected unsafe bool TryLoadDynamic(IRelocationPatcher<Elf32Symbol> patcher, Elf32ProgramHeader header)
+        {
+            if ((ProgramHeaderType)header.type != ProgramHeaderType.Dyanmic)
+            {
+                return false;
+            }
+
+            List<ulong> dynamicDepNames = [];
+
+            m_reader.BaseStream.Position = header.fileOffset;
+
+            Elf32DynamicInfo[] dynInfos = new Elf32DynamicInfo[header.fileSize / (uint)Unsafe.SizeOf<Elf32DynamicInfo>()];
+            for (int i = 0; i < dynInfos.Length; i++)
+            {
+                dynInfos[i] = m_reader.Read<Elf32DynamicInfo>();
+            }
+
+            uint symentSize = 0;
+            uint ptrelJump = 0;
+            uint ptrelSize = 0;
+            DynamicInfoType ptrelType = 0;
+            DynamicInfoTypeFlags dynFlags = 0;
+            ExtendedDynamicInfoType extDynInfo = 0;
+
+            for (int i = 0; i < dynInfos.Length; i++)
+            {
+                Elf32DynamicInfo dyn = dynInfos[i];
+                DynamicInfoType dynType = (DynamicInfoType)dyn.entryType;
+
+                switch (dynType)
+                {
+                    case DynamicInfoType.EndMark: goto DT_END_MARK;
+                    case DynamicInfoType.RefNeeded:
+                        dynamicDepNames.Add(dyn.valueOrPtr);
+                        continue;
+                    case DynamicInfoType.PltRelocSize:
+                        ptrelSize = dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.PltOrGot:
+                        m_auxInfo.pltOrGotRVA = dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.StringTable:
+                        m_auxInfo.stringTableRVA = dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.SymbolTable:
+                        m_auxInfo.symbolTableRVA = dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.StringTableSize:
+                        m_auxInfo.stringTableSize = dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.SymbolEntrySize:
+                        symentSize = dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.InitFunc:
+                        m_fnInfo.initFn = dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.FiniFunc:
+                        m_fnInfo.finiFn = dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.PltRelocType:
+                        ptrelType = (DynamicInfoType)dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.PltRelocsJmp:
+                        ptrelJump = dyn.valueOrPtr;
+                        continue;
+                }
+
+                switch (dynType)
+                {
+                    case DynamicInfoType.InitArrayFunc:
+                        m_fnInfo.initArrayFn = dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.FiniArrayFunc:
+                        m_fnInfo.finiArrayFn = dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.InitArrayFuncSize:
+                        m_fnInfo.initArrayFnSize = (ushort)dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.FiniArrayFuncSize:
+                        m_fnInfo.finiArrayFnSize = (ushort)dyn.valueOrPtr;
+                        continue;
+                    case DynamicInfoType.LoadObjFlags:
+                        dynFlags = (DynamicInfoTypeFlags)dyn.valueOrPtr;
+                        continue;
+                }
+
+                if (dynType == DynamicInfoType.ExtendedFlags)
+                {
+                    extDynInfo = (ExtendedDynamicInfoType)dyn.valueOrPtr;
+                    continue;
+                }
+
+                ;
+            }
+
+        DT_END_MARK:
+            if (!m_executable)
+            {
+                m_executable = (extDynInfo & ExtendedDynamicInfoType.PositionIndependent) != 0;
+            }
+
+            for (int i = 0; i < dynamicDepNames.Count; i++)
+            {
+                // TODO: Get loading libraries
+            }
+
+            ReadOnlySpan<Elf32Symbol> symbols = GetDynamicSymbolSection<Elf32Symbol>();
+            ReadOnlySpan<byte> stringTable = m_image.GetImageChunk<byte>(m_auxInfo.stringTableRVA, (int)m_auxInfo.stringTableSize);
+
+            // Also process relocations in the same step
+            if (ptrelJump == 0 || ptrelSize == 0)
+            {
+                return true;
+            }
+
+            switch (ptrelType)
+            {
+                case DynamicInfoType.Reloc:
+                    {
+                        ReadOnlySpan<Elf32Relocation> relocs = m_image.GetImageChunk<Elf32Relocation>(ptrelJump, (int)ptrelSize);
+                        for (int i = 0; i < relocs.Length; i++)
+                        {
+                            Elf32Relocation reloc = relocs[i];
+                            uint idx = reloc.r_info >> 16;
+                            uint type = reloc.r_info & 0xFFFF;
+
+                            patcher.ApplyRelocation(symbols, stringTable, idx, type, reloc.r_offset);
+                        }
+                        break;
+                    }
+                case DynamicInfoType.RelocAddend:
+                    {
+                        ReadOnlySpan<Elf32RelocationAddend> relocs = m_image.GetImageChunk<Elf32RelocationAddend>(ptrelJump, (int)ptrelSize);
+                        for (int i = 0; i < relocs.Length; i++)
+                        {
+                            Elf32RelocationAddend reloc = relocs[i];
+                            uint idx = reloc.r_info >> 16;
+                            uint type = reloc.r_info & 0xFFFF;
+
+                            patcher.ApplyRelocation(symbols, stringTable, idx, type, reloc.r_offset);
+                        }
+                        break;
+                    }
+            }
+
+            return true;
+        }
+
+        protected void ValidateImageType(ushort value)
+        {
+            switch ((ImageType)value)
+            {
+                case ImageType.RelocatableObject: throw new NotSupportedException("Relocatable object files are not supported.");
+                case ImageType.DynamicLibrary: break;
+                case ImageType.Executable: m_executable = true; break;
+            }
+        }
+
         protected void SetEntryPoint(ulong value) => m_fnInfo.entryFn = (uint)value;
 
         protected unsafe bool AllocateImageBase(nuint start, nuint end)
@@ -312,6 +416,15 @@ namespace Cosmos.Executable.ELF
             {
                 ElfArchitecture.x64 or ElfArchitecture.x86_64 => new x64_RelocationPatcher(m_image),
                 _ => throw new InvalidOperationException("Unsupported architecture for 64-bit patcher."),
+            };
+        }
+
+        protected IRelocationPatcher<Elf32Symbol> Create32BitPatcher(uint arch)
+        {
+            return (ElfArchitecture)arch switch
+            {
+                ElfArchitecture.x86 => new x86_RelocationPatcher(m_image),
+                _ => throw new InvalidOperationException("Unsupported architecture for 32-bit patcher."),
             };
         }
     }

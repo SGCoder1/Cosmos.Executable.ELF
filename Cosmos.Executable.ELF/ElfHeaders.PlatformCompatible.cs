@@ -20,6 +20,36 @@ namespace Cosmos.Executable.ELF
         public ElfCmp_XWord fileSize;       // p_filesz 
         public ElfCmp_XWord memorySize;     // p_memsz 
         public ElfCmp_XWord alignment;      // p_align, file & memory 
+
+        public static explicit operator ElfCompatProgramHeader(Elf32ProgramHeader header)
+        {
+            return new ElfCompatProgramHeader
+            {
+                type = header.type,
+                flags = header.flags,
+                fileOffset = header.fileOffset,
+                virtualAddr = header.virtualAddr,
+                physicalAddr = header.physicalAddr,
+                fileSize = header.fileSize,
+                memorySize = header.memorySize,
+                alignment = header.alignment
+            };
+        }
+
+        public static explicit operator ElfCompatProgramHeader(Elf64ProgramHeader header)
+        {
+            return new ElfCompatProgramHeader
+            {
+                type = header.type,
+                flags = header.flags,
+                fileOffset = (ElfCmp_Addr)header.fileOffset,
+                virtualAddr = (ElfCmp_Addr)header.virtualAddr,
+                physicalAddr = (ElfCmp_Addr)header.physicalAddr,
+                fileSize = (ElfCmp_XWord)header.fileSize,
+                memorySize = (ElfCmp_XWord)header.memorySize,
+                alignment = (ElfCmp_XWord)header.alignment
+            };
+        }
     }
 
     internal struct ElfCompatDynamicInfo
