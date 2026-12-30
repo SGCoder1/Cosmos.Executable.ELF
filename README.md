@@ -17,6 +17,10 @@ Grab a [release](https://github.com/SGCoder1/Cosmos.Executable.ELF/releases) whi
 **Clang:** Compile with `-fPIC`, `-ffreestanding`, and `-c`.  
 **LLD:** Link with `-pie`, `--no-dynamic-linker`, and `-z now`.  
 
+### Clang Targets
+Clang uses the triple system: `<arch><sub?>-<vendor>-<sys>-<env?>` where `sub` and `env` are optional. For Clang to compile correctly, specify the target in
+this manner: `<arch><sub>-unknown-none-elf`. `<vendor>` is `unknown` because nothing specific is needed. `<sys>` must be `none` because this will run on **your kernel**, or bare metal in other words. Therefore, `<env>` is not optional in this case because an object format must be specified (in this case an ELF image).
+
 ### Quick Command Arguments Overview
 `-fPIC`: Specifies the object file be position-independent.  
 `-ffreestanding`: Disables all aspects of the standard library. You are running in a bare metal environment.    
