@@ -1,4 +1,4 @@
-name: Bug Report
+name: Feature Request
 description: Request things to be added to Cosmos.Executable.ELF
 title: "[Feature]: "
 labels: ["feature"]
@@ -33,7 +33,7 @@ body:
         - x86 (not supported yet)
         - ARM64 (not supported yet)
         - All
-      default: None
+      default: 0
     validations:
       required: true
   - type: upload
