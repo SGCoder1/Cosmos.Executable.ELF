@@ -2,7 +2,7 @@ name: Feature Request
 description: Request things to be added to Cosmos.Executable.ELF
 title: "[Feature]: "
 labels: ["feature"]
-type: bug
+type: feature
 body:
   - type: markdown
     attributes:
